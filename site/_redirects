@@ -1,0 +1,27 @@
+# Addresses from the previous site, sent to the matching part of the new one.
+/services /#cover 301
+/services/life-insurance /#life-insurance 301
+/services/commercial-property /#commercial-property 301
+/services/transport-logistics /#transport-logistics 301
+/services/trades-construction /#trades-construction 301
+/services/hospitality-retail /#hospitality-retail 301
+/services/professional-services /#professional-services 301
+/services/manufacturing-industrial /#manufacturing-industrial 301
+/services/agriculture-farming /#agriculture-farming 301
+/services/healthcare-medical /#healthcare-medical 301
+/services/real-estate-property /#real-estate-property 301
+/services/technology-it /#technology-it 301
+/services/education-training /#education-training 301
+/services/cyber-liability /#cyber-liability 301
+/services/directors-officers /#directors-officers 301
+/services/environmental-liability /#environmental-liability 301
+/services/product-liability /#product-liability 301
+/about /#about 301
+/contact /#contact 301
+/claims /#claims 301
+/faq /#questions 301
+/privacy-policy /#privacy 301
+/terms-conditions /#terms 301
+/testimonials / 301
+/resources /#cover 301
+/services/* /#cover 301
