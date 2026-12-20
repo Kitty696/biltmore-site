@@ -96,6 +96,8 @@ dl,dd{margin:0}
 .bar__phone{display:none;font-size:1rem}
 .bar__cta{flex:none;padding:.62rem 1.1rem;border:1px solid var(--rule-gold);font:600 .7rem/1.2 var(--body);letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
 .bar__cta:hover{border-color:var(--gold);background:rgba(200,162,74,.1)}
+.bar__cta--partner{margin-right:-.9rem}
+@media (min-width:60.01rem) and (max-width:72rem){.bar__in{gap:1.1rem}.nav ul{gap:.2rem 1.5rem}.bar__cta{padding:.62rem .85rem;letter-spacing:.12em}.bar__cta--partner{margin-right:-.5rem}}
 .menu-btn{display:none;min-height:2.75rem;padding:0 1.1rem;background:transparent;border:1px solid var(--rule-gold);color:var(--on-dark);font:600 .72rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
 @media (min-width:68rem){.bar.is-stuck .bar__phone{display:block}}
 

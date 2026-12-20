@@ -58,9 +58,10 @@ header = f"""
   <div class="wrap bar__in">
     <a class="bar__crest" href="#home" aria-label="{F['name']}, home"><img src="assets/crest.svg" width="43" height="48" alt="Biltmore Insurance"></a>
     <nav class="nav" id="site-nav" aria-label="Main">
-      <ul>{''.join(f'<li><a href="#{i}" data-nav="{i}">{t}</a></li>' for i, t in NAV)}<li class="nav__cta"><a href="#enquiry">Request a quotation</a></li></ul>
+      <ul>{''.join(f'<li><a href="#{i}" data-nav="{i}">{t}</a></li>' for i, t in NAV)}<li class="nav__cta"><a href="#enquiry">Request a quotation</a></li><li class="nav__cta"><a href="https://partners.biltmoreinsurancegroup.com/">Partner login</a></li></ul>
     </nav>
     <a class="bar__phone" href="{F['phone_href']}">{F['phone']}</a>
+    <a class="bar__cta bar__cta--partner" href="https://partners.biltmoreinsurancegroup.com/">Partner login</a>
     <a class="bar__cta" href="#enquiry">Request a quotation</a>
     <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   </div>
