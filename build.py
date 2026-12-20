@@ -456,7 +456,7 @@ footer = f"""
       <div><h2>Cover</h2><ul class="foot__cols">{cover_links}</ul></div>
       <div><h2>The firm</h2><ul>
         <li><a href="#about">About</a></li><li><a href="#how-we-work">How we work</a></li><li><a href="#claims">Claims</a></li>
-        <li><a href="#questions">Questions</a></li><li><a href="#complaints">Complaints</a></li><li><a href="#contact">Contact</a></li></ul></div>
+        <li><a href="#questions">Questions</a></li><li><a href="#complaints">Complaints</a></li><li><a href="#contact">Contact</a></li><li><a href="https://partners.biltmoreinsurancegroup.com/">Partner login</a></li></ul></div>
       <div><h2>Office</h2>
         <address>{F['street']}<br>{F['locality']}<br>{PHONE_LINK}<br>{EMAIL_LINK}<br>{F['hours']}</address>
         <p style="margin-top:.9rem"><a href="{F['facebook']}" target="_blank" rel="noopener">Facebook</a></p>
