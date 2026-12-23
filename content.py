@@ -38,7 +38,7 @@ COVER_GROUPS = [
           ("Contract works", "Damage to the work under construction, including materials on site, before it is handed over."),
           ("Tools and equipment", "Theft of, or damage to, portable tools and plant, on site and in transit."),
           ("Professional indemnity", "Claims arising from design, specification or advice, where your work includes them.")],
-         "Principals and head contractors commonly ask for a certificate of currency showing a stated limit of public liability before work begins. Tell us what your contracts require and we will arrange cover to match. Workers compensation and home building compensation cover are statutory schemes and are arranged separately."),
+         "Principals and head contractors commonly ask for a certificate of currency showing a stated limit of public liability before work begins. Tell us what your contracts require and we will put those requirements to insurers. Workers compensation and home building compensation cover are statutory schemes and are arranged separately."),
         ("transport-logistics", "Transport and logistics",
          "Commercial motor and fleet, goods in transit, goods in storage, public liability",
          "Freight carriers, couriers, removalists, and warehouse and distribution operators.",
@@ -47,7 +47,7 @@ COVER_GROUPS = [
           ("Goods in transit", "Loss of, or damage to, goods while they are being loaded, carried and unloaded."),
           ("Goods in storage", "Customers’ goods held in your warehouse or depot."),
           ("Public liability", "Injury or damage arising from your operations away from the vehicle, such as at a customer’s premises.")],
-         "Your liability for a customer’s goods often depends on your conditions of carriage. Send us the terms you trade under so that the cover reflects them."),
+         "Your liability for a customer’s goods often depends on your conditions of carriage. Send us the terms you trade under so that insurers can take them into account."),
         ("hospitality-retail", "Hospitality and retail",
          "Property and stock, public liability, business interruption, liquor liability",
          "Restaurants, cafés, bars, hotels and shops.",
@@ -92,7 +92,7 @@ COVER_GROUPS = [
           ("Regulatory defence costs", "Legal costs of responding to complaints and inquiries by Ahpra and other bodies."),
           ("Cyber and data protection", "Response to a breach of patient records, including notification and recovery."),
           ("Public liability", "Injury to patients and visitors at your premises.")],
-         "The level of cover required depends on your profession and scope of practice. Tell us which National Board you are registered with and we will check the requirement before approaching insurers."),
+         "The level of cover required depends on your profession and scope of practice. Tell us which National Board you are registered with, and check its current registration standard for the level it requires."),
         ("real-estate-property", "Real estate and property",
          "Professional indemnity, trust account protection, public liability, cyber liability",
          "Real estate agents, property managers and landlords.",
@@ -110,7 +110,7 @@ COVER_GROUPS = [
           ("Cyber liability", "Your own breach response costs, and your liability for clients’ data in your care."),
           ("Intellectual property", "Claims that your work infringes another party’s copyright or trade mark."),
           ("Public and products liability", "Injury or property damage arising from work at client sites or from hardware you supply.")],
-         "Client contracts often specify minimum limits and require cover to be maintained after the work ends. Send us the insurance clause and we will arrange cover to meet it."),
+         "Client contracts often specify minimum limits and require cover to be maintained after the work ends. Send us the insurance clause and we will put its requirements to insurers. We cannot certify that a policy satisfies a contract."),
         ("education-training", "Education and training",
          "Professional indemnity, public liability, abuse claims cover, management liability",
          "Schools, registered training organisations, tutors, coaching and early-learning providers.",
@@ -130,7 +130,7 @@ COVER_GROUPS = [
           ("Business interruption", "Income lost and continuing costs while the premises cannot be used."),
           ("Loss of rent", "Rental income lost by an owner while the property cannot be tenanted."),
           ("Natural perils", "Storm, bushfire and earthquake are standard under most policies. Flood is often optional and priced by location.")],
-         "Under-insurance is a common problem at claim time. We will ask how the sum insured was calculated, and suggest a valuation where the figure is old."),
+         "Under-insurance is a common problem at claim time. We will ask how the sum insured was calculated, and suggest that you obtain a valuation where the figure is old."),
         ("cyber-liability", "Cyber liability",
          "Data breach response, cyber extortion, legal and regulatory costs, business interruption",
          "Any business that holds customer data, takes payments or depends on its systems to trade.",
@@ -190,7 +190,7 @@ STEPS = [
     ("Placing the cover",
      "Once you instruct us, we place the policy and send written confirmation with the policy schedule. Cover is not in place until you have that confirmation from us."),
     ("Renewal and review",
-     "Before each renewal we check whether your circumstances have changed and whether the cover still fits. If you need a certificate of currency or a change during the year, you ask us."),
+     "Before each renewal we ask what has changed in your circumstances, take the changes to insurers and explain what they offer. If you need a certificate of currency or a change during the year, you ask us."),
 ]
 
 CLAIM_STEPS = [
@@ -227,9 +227,9 @@ STATES = "New South Wales, Victoria, Queensland, Western Australia, South Austra
 # (question, answer html)
 QUESTIONS = [
     ("What types of insurance do you arrange?",
-     "General insurance for businesses and individuals: commercial property, public and products liability, professional indemnity, cyber, management liability, transport, trades and construction, farm, and cover for particular industries. Life insurance is arranged through Oasis Insurance Pty Ltd under its own licence. The full list is on the <a href=\"#cover\">Cover</a> page."),
+     "General insurance for businesses and individuals: commercial property, public and products liability, professional indemnity, cyber, management liability, transport, trades and construction, farm, and cover for particular industries. Life insurance is arranged through Oasis Insurance Pty Ltd under its own licence. The full list is on the <a href=\"/services\">Cover</a> page."),
     ("How do I get a quotation?",
-     "<a href=\"{booking}\" target=\"_blank\" rel=\"noopener\">Book a 30-minute call</a>, phone {phone}, or send a request from the <a href=\"#enquiry\">Contact</a> page. We will ask about your business and what you want to protect, then approach insurers on your behalf."),
+     "<a href=\"{booking}\" target=\"_blank\" rel=\"noopener\">Book a 30-minute call</a>, phone {phone}, or send a request from the <a href=\"/contact#enquiry\">Contact</a> page. We will ask about your business and what you want to protect, then approach insurers on your behalf."),
     ("How long does it take?",
      "It depends on the cover. Straightforward policies can often be arranged within one or two business days. Larger or more unusual risks take longer, because insurers ask more questions. We tell you what to expect at the start."),
     ("What information will you need?",
@@ -239,13 +239,19 @@ QUESTIONS = [
     ("What does it cost to use a broker?",
      "We are usually paid a commission by the insurer when a policy is placed, so in many cases there is no separate charge to you. Where we charge a broker fee, we tell you the amount before you decide to proceed."),
     ("Can you look at policies I already hold?",
-     "Yes. Send us your current policy schedules and we will review whether the cover still fits and whether it is competitively priced. If you decide to move, we can be appointed as your broker on existing policies."),
+     "Yes. Send us your current policy schedules and we will go through what each one covers and compare it with what insurers are offering now. If you decide to move, we can be appointed as your broker on existing policies."),
     ("Can I cancel a policy?",
      "Yes. Whether any premium is refunded depends on the policy terms and the insurer’s conditions. Speak to us before cancelling, so that you are not left without cover you still need."),
     ("How do I make a claim?",
-     "Contact us as soon as something happens. We help you lodge the claim and deal with the insurer on your behalf. The steps are set out on the <a href=\"#claims\">Claims</a> page."),
+     "Contact us as soon as something happens. We help you lodge the claim and deal with the insurer on your behalf. The steps are set out on the <a href=\"/claims\">Claims</a> page."),
     ("Are you licensed?",
-     "{licence_sentence} {life_sentence} More detail is on the <a href=\"#licence\">About</a> page."),
+     "{licence_sentence} {life_sentence} More detail is on the <a href=\"/about#licence\">About</a> page."),
 ]
+
+# New cover entries live in pages.py and are added to the matching group here.
+from pages import NEW_COVER  # noqa: E402
+
+for _label, _key, _items in COVER_GROUPS:
+    _items.extend(NEW_COVER.get(_key, []))
 
 ENQUIRY_TYPES = ["General business insurance"] + [c[1] for g in COVER_GROUPS for c in g[2]] + ["Something else"]

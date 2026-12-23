@@ -1,8 +1,9 @@
-"""Builds the Biltmore Insurance Group site: run `python3 build.py` after editing content.py or styles.css."""
+"""Builds the Biltmore Insurance Group site: run `python3 build.py` after editing content.py, pages.py or styles.css."""
 import html
 import json
 import pathlib
 
+from pages import EXTRA, GUIDES, IMAGES
 from content import (FIRM, COVER_GROUPS, STEPS, CLAIM_STEPS, CLAIM_READY,
                      CLAIM_MEANTIME, STATES, QUESTIONS, ENQUIRY_TYPES)
 
@@ -44,25 +45,25 @@ def steps(items):
 
 
 # ---------- shared chrome ----------
-NAV = [("cover", "Cover"), ("claims", "Claims"), ("about", "About"), ("questions", "Questions"), ("contact", "Contact")]
+NAV = [("services", "Cover"), ("claims", "Claims"), ("guides", "Guides"), ("about", "About"), ("faq", "Questions"), ("contact", "Contact")]
 
 header = f"""
 <a class="skip" href="#main">Skip to content</a>
 <header class="top on-dark brand" id="brand">
   <div class="wrap brand__in">
-    <a class="brand__logo" href="#home" aria-label="{F['name']}, home"><img src="assets/logo-horizontal-white.svg" width="309" height="96" alt="Biltmore Insurance. Protection &amp; Peace of Mind"></a>
+    <a class="brand__logo" href="/" aria-label="{F['name']}, home"><img src="/assets/logo-horizontal-white.svg" width="309" height="96" alt="Biltmore Insurance. Protection &amp; Peace of Mind"></a>
     <p class="brand__side"><span>{F['hours']}</span> <a class="brand__phone" href="{F['phone_href']}">{F['phone']}</a></p>
   </div>
 </header>
 <div class="bar on-dark" id="bar">
   <div class="wrap bar__in">
-    <a class="bar__crest" href="#home" aria-label="{F['name']}, home"><img src="assets/crest.svg" width="43" height="48" alt="Biltmore Insurance"></a>
+    <a class="bar__crest" href="/" aria-label="{F['name']}, home"><img src="/assets/crest.svg" width="43" height="48" alt="Biltmore Insurance"></a>
     <nav class="nav" id="site-nav" aria-label="Main">
-      <ul>{''.join(f'<li><a href="#{i}" data-nav="{i}">{t}</a></li>' for i, t in NAV)}<li class="nav__cta"><a href="#enquiry">Request a quotation</a></li><li class="nav__cta"><a href="https://partners.biltmoreinsurancegroup.com/">Partner login</a></li></ul>
+      <ul>{''.join(f'<li><a href="/{i}" data-nav="{i}">{t}</a></li>' for i, t in NAV)}<li class="nav__cta"><a href="/contact#enquiry">Request a quotation</a></li><li class="nav__cta"><a href="https://partners.biltmoreinsurancegroup.com/">Partner login</a></li></ul>
     </nav>
     <a class="bar__phone" href="{F['phone_href']}">{F['phone']}</a>
     <a class="bar__cta bar__cta--partner" href="https://partners.biltmoreinsurancegroup.com/">Partner login</a>
-    <a class="bar__cta" href="#enquiry">Request a quotation</a>
+    <a class="bar__cta" href="/contact#enquiry">Request a quotation</a>
     <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   </div>
 </div>
@@ -73,15 +74,17 @@ sched_rows = ""
 for label, key, items in COVER_GROUPS:
     sched_rows += f'<h3 class="sched__group">{e(label)}</h3><ul>'
     for slug, name, short, *_ in items:
-        sched_rows += (f'<li><a class="sched__row" href="#{slug}"><span class="sched__name">{e(name)}</span>'
+        sched_rows += (f'<li><a class="sched__row" href="/services/{slug}"><span class="sched__name">{e(name)}</span>'
                        f'<span class="sched__inc">{e(short)}</span><span class="sched__go">Details</span></a></li>')
     sched_rows += "</ul>"
 
+HOME_PICTURE = ('<img src="/assets/img/sydney.webp" srcset="/assets/img/sydney-720.webp 720w, /assets/img/sydney.webp 1440w" sizes="100vw" '
+                f'width="1440" height="810" alt="{e(IMAGES["sydney"])}" loading="lazy" decoding="async">')
 home = f"""
-<section id="home" data-view>
+<section id="home">
   <div class="top on-dark">
     <div class="hero">
-      <img class="hero__mark" src="assets/crest.svg" width="576" height="642" alt="" aria-hidden="true">
+      <img class="hero__mark" src="/assets/crest.svg" width="576" height="642" alt="" aria-hidden="true">
       <div class="wrap">
         <div class="frame"><i></i><i></i><i></i><i></i>
           <div class="hero__grid">
@@ -90,7 +93,7 @@ home = f"""
               <h1>Insurance arranged with care, and looked after once it is in place.</h1>
               <p class="lede">{F['name']} is a Sydney brokerage. We arrange general insurance for businesses and private clients across Australia, and we remain your point of contact at renewal and when you need to claim.</p>
               <div class="actions">
-                <a class="btn btn--gold" href="#enquiry">Request a quotation</a>
+                <a class="btn btn--gold" href="/contact#enquiry">Request a quotation</a>
                 <a class="btn btn--line" {BOOK}>Book a 30-minute call</a>
               </div>
             </div>
@@ -108,7 +111,7 @@ home = f"""
           <p class="pre">Schedule of cover</p>
           <h2>What we arrange.</h2>
         </div>
-        <p class="soft">These are the industries and classes of cover we arrange. Each line opens a fuller description of what the cover usually includes and who it suits.</p>
+        <p class="soft">These are the industries and classes of cover we arrange. Each line opens a fuller description of what the cover usually includes and who it is arranged for.</p>
       </div>
       {sched_rows}
     </div>
@@ -125,6 +128,7 @@ home = f"""
     </div>
   </div>
 
+  <div class="wide">{HOME_PICTURE}</div>
   <div class="band band--midnight on-dark promise">
     <div class="wrap">
       <div class="orn" aria-hidden="true"><i></i></div>
@@ -140,14 +144,14 @@ home = f"""
         <h2>When something happens.</h2>
         <p>Tell us as soon as you can. We help you lodge the claim, deal with the insurer on your behalf and keep you informed until it is settled.</p>
         {spec([("Telephone", PHONE_LINK), ("Email", EMAIL_LINK), ("Out of hours", "Call the insurer&rsquo;s claims number on your policy schedule, then tell us"), ("Who decides", "The insurer. Our part is to see that your claim is properly put")])}
-        <a class="textlink" href="#claims">How to make a claim</a>
+        <a class="textlink" href="/claims">How to make a claim</a>
       </div>
       <div>
         <p class="pre">The firm</p>
         <h2>A Sydney brokerage acting for clients across Australia.</h2>
         <p>{F['name']} is led by {F['principal']}, {F['principal_title']}. We arrange cover as an authorised representative of an Australian Financial Services licensee.</p>
         {spec([("Company", F['company']), ("ABN", F['abn']), ("Authorised rep.", f"No. {F['ar_company']}"), ("Licensee", f"{F['licensee']}, AFSL {F['afsl']}")])}
-        <a class="textlink" href="#about">About the firm</a>
+        <a class="textlink" href="/about">About the firm</a>
       </div>
     </div>
   </div>
@@ -164,7 +168,7 @@ home = f"""
           <div>
             {spec([("Hours", F['hours']), ("Email", EMAIL_LINK), ("Office", f"{F['street']}, {F['locality']}")])}
             <div class="actions">
-              <a class="btn btn--ink" href="#enquiry">Request a quotation</a>
+              <a class="btn btn--ink" href="/contact#enquiry">Request a quotation</a>
               <a class="btn btn--outline" {BOOK}>Book a 30-minute call</a>
             </div>
           </div>
@@ -185,46 +189,133 @@ def viewhead(pre, title, lede, more=""):
 
 
 # ---------- cover ----------
-entries = ""
+NAMES = {c[0]: c[1] for g in COVER_GROUPS for c in g[2]}
+GROUP_ID = {"industry": "by-industry", "class": "by-class", "personal": "personal-cover"}
+
+
+def picture(name, cls="", eager=False, sizes="(max-width:64rem) 92vw, 46vw"):
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img class="{cls}" src="/assets/img/{name}.webp" srcset="/assets/img/{name}-720.webp 720w, /assets/img/{name}.webp 1440w" '
+            f'sizes="{sizes}" width="1440" height="810" alt="{e(IMAGES[name])}" decoding="async" {load}>')
+
+
+def pagehead(trail, pre, title, lede, img, actions=""):
+    """Midnight opening for cover pages and guides: breadcrumb, title, standfirst and one photograph."""
+    crumbs = "".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in trail[:-1]) + f'<li aria-current="page">{e(trail[-1][0])}</li>'
+    return f"""<div class="top on-dark"><div class="wrap pagehead">
+    <div><nav class="crumbs" aria-label="Breadcrumb"><ol>{crumbs}</ol></nav>
+    <p class="pre">{e(pre)}</p><h1>{e(title)}</h1><p class="lede">{e(lede)}</p>{actions}</div>
+    <div class="pagehead__img">{picture(img, eager=True)}</div></div></div>"""
+
+
+def related(slugs, heading="Related cover"):
+    rows = "".join(f'<li><a class="sched__row" href="/services/{s}"><span class="sched__name">{e(NAMES[s])}</span>'
+                   f'<span class="sched__inc">{e(SHORT[s])}</span><span class="sched__go" aria-hidden="true">Details</span></a></li>' for s in slugs)
+    return f'<h2 class="sched__group">{e(heading)}</h2><ul>{rows}</ul>'
+
+
+SHORT = {c[0]: c[2] for g in COVER_GROUPS for c in g[2]}
+GUIDE_FOR = {}
+for g_slug, g_name, _h, _t, _d, _i, g_stand, _b, g_rel in GUIDES:
+    for s in g_rel:
+        GUIDE_FOR.setdefault(s, []).append((g_slug, g_name))
+
 jump = ""
+entries = ""
 for label, key, items in COVER_GROUPS:
-    gid = {"industry": "by-industry", "class": "by-class", "personal": "personal-cover"}[key]
-    jump += f'<a href="#{gid}">{e(label)}</a>'
-    entries += f'<h2 class="entries__group" id="{gid}">{e(label)}</h2>'
-    for slug, name, short, who, summary, incl, note in items:
-        dl = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in incl)
-        note_title = "How this is licensed" if slug == "life-insurance" else "Worth knowing"
-        entries += f"""
-<details class="entry" id="{slug}">
-  <summary><h3>{e(name)}</h3><span class="entry__who">{e(who)}</span><span class="entry__mark" aria-hidden="true"></span></summary>
-  <div class="entry__body">
-    <div>
-      <p class="entry__sum">{e(summary)}</p>
-      <div class="note"><h4>{note_title}</h4><p>{e(note)}</p></div>
-      <a class="textlink" href="#enquiry" data-cover="{e(name)}">Ask about this cover</a>
-    </div>
-    <dl class="incl">{dl}</dl>
-  </div>
-</details>"""
+    jump += f'<a href="#{GROUP_ID[key]}">{e(label)}</a>'
+    entries += f'<h2 class="sched__group" id="{GROUP_ID[key]}">{e(label)}</h2><ul>'
+    for slug, name, short, who, *_ in items:
+        entries += (f'<li><a class="sched__row" href="/services/{slug}"><span class="sched__name">{e(name)}</span>'
+                    f'<span class="sched__inc">{e(who)}</span><span class="sched__go" aria-hidden="true">Details</span></a></li>')
+    entries += "</ul>"
 
 cover = f"""
-<section id="cover" data-view>
-  {viewhead("Schedule of cover", "Cover we arrange.", "Open any line for what the cover usually includes, who it is arranged for and what is worth knowing before you ask for a quotation.", f'<div class="jump">{jump}</div>')}
+<section>
+  {viewhead("Schedule of cover", "Cover we arrange.", "Choose an industry or a class of cover for what it usually includes, what is commonly left out and what insurers will ask.", f'<div class="jump">{jump}</div>')}
   <div class="band"><div class="wrap">
     {entries}
-    <p class="soft" style="margin-top:2.5rem">These descriptions are a general guide. What a policy covers is set out in its wording and schedule, and insurers differ.</p>
+    <p class="soft after">These descriptions are a general guide. What a policy covers is set out in its wording and schedule, and insurers differ.</p>
   </div></div>
 </section>
 """
 
+
+def ruled(items):
+    return '<ul class="ruled">' + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul>"
+
+
+def cover_page(slug, name, short, who, summary, incl, note):
+    x = EXTRA[slug]
+    life = slug == "life-insurance"
+    dl = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in incl)
+    qa = "".join(f"<div><dt>{e(q)}</dt><dd><p>{e(a)}</p></dd></div>" for q, a in x["faq"])
+    reading = "".join(f'<li><a href="/guides/{s}">{e(n)}</a></li>' for s, n in GUIDE_FOR.get(slug, []))
+    reading = f'<h2>Further reading</h2><ul class="ruled">{reading}</ul>' if reading else ""
+    actions = f"""<div class="actions"><a class="btn btn--gold" href="/contact?cover={slug}#enquiry">Ask about this cover</a>
+      <a class="btn btn--line" {BOOK}>Book a 30-minute call</a></div>"""
+    return f"""
+<article>
+  {pagehead([("Home", "/"), ("Cover", "/services"), (name, "")], "Cover", x["h1"], summary, x["img"], actions)}
+  <div class="band"><div class="wrap split">
+    <div><h2>What it usually includes</h2>
+      <p class="who">Arranged for: {e(who[0].lower() + who[1:])}</p>
+      <div class="note"><h3>{"How this is licensed" if life else "Worth knowing"}</h3><p>{e(note)}</p></div></div>
+    <dl class="incl">{dl}</dl>
+  </div></div>
+  <div class="band band--paper"><div class="wrap lists">
+    <div class="aside"><h2>What insurers will ask</h2>{ruled(x["ask"])}</div>
+    <div class="aside"><h2>What is commonly left out</h2>{ruled(x["out"])}
+      <p>These are examples and not a full list. The policy wording sets out every exclusion, and insurers differ.</p></div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <h2>Questions about this cover</h2>
+    <dl class="rows rows--after">{qa}</dl>
+  </div></div>
+  <div class="band band--paper"><div class="wrap">
+    {related(x["rel"])}
+    <div class="aside reading">{reading}</div>
+    <p class="soft after">{GENERAL_WARNING}</p>
+  </div></div>
+</article>
+"""
+
+
+# ---------- guides ----------
+guide_rows = "".join(
+    f'<li><a class="guide" href="/guides/{s}">{picture(i, sizes="(max-width:52rem) 92vw, 30vw")}<h2>{e(h)}</h2><p>{e(d)}</p></a></li>'
+    for s, n, h, _t, d, i, *_ in GUIDES)
+guides = f"""
+<section>
+  {viewhead("Guides", "Insurance, explained plainly.", "Short guides to the terms and documents that clients ask us about most. They are general information, and each one can be read in a few minutes.")}
+  <div class="band"><div class="wrap"><ul class="guides">{guide_rows}</ul></div></div>
+</section>
+"""
+
+
+def guide_page(slug, name, h1, _t, _d, img, stand, body, rel):
+    return f"""
+<article>
+  {pagehead([("Home", "/"), ("Guides", "/guides"), (name, "")], "Guide", h1, stand, img)}
+  <div class="band"><div class="wrap"><div class="legal guide-body">
+    {body}
+    <p class="legal__date guide-note">Published December 2026 by {F['name']}. {GENERAL_WARNING} It is not legal advice.</p>
+  </div></div></div>
+  <div class="band band--paper"><div class="wrap">{related(rel)}
+    <div class="actions"><a class="btn btn--ink" href="/contact#enquiry">Request a quotation</a>
+    <a class="btn btn--outline" href="/guides">All guides</a></div></div></div>
+</article>
+"""
+
+
 # ---------- claims ----------
 claims = f"""
-<section id="claims" data-view>
+<section id="claims">
   {viewhead("Claims", "Making a claim.", "Tell us as soon as something happens. Early notice protects your position under the policy and lets us start work with the insurer straight away.", spec([("Telephone", PHONE_LINK), ("Email", EMAIL_LINK), ("Hours", F['hours'])]) + '<p class="soft">If the matter is urgent and the office is closed, call the insurer&rsquo;s claims number shown on your policy schedule, then tell us as soon as you can.</p>')}
   <div class="band"><div class="wrap">
     <div class="split">
       <div>
-        <p class="pre">The process</p>
+        <h2 class="pre">The process</h2>
         {steps(CLAIM_STEPS)}
       </div>
       <div class="aside">
@@ -241,7 +332,7 @@ claims = f"""
 
 # ---------- about ----------
 about = f"""
-<section id="about" data-view>
+<section id="about">
   {viewhead("The firm", "About the firm.", f"{F['name']} is an insurance brokerage based in Sydney. We arrange general insurance for businesses and private clients in every Australian state and territory.")}
   <div class="band"><div class="wrap rows">
     <section>
@@ -249,7 +340,7 @@ about = f"""
       <div>
         <p>We act for our clients. That means understanding what you do, approaching insurers on your behalf, explaining what each quotation covers and what it leaves out, and staying involved after the policy is placed.</p>
         <p>Most of our clients are small and medium businesses: trades, transport operators, venues and shops, professional firms, manufacturers, farms and practices. We also act for individuals and families.</p>
-        <a class="textlink" href="#cover">See the cover we arrange</a>
+        <a class="textlink" href="/services">See the cover we arrange</a>
       </div>
     </section>
     <section>
@@ -297,16 +388,17 @@ for q, a in QUESTIONS:
     qa += f"<div><dt>{e(q)}</dt><dd><p>{a}</p></dd></div>"
 
 questions = f"""
-<section id="questions" data-view>
+<section id="questions">
   {viewhead("Questions", "Questions clients ask.", "Plain answers on how a brokerage works, what it costs and what we will need from you.")}
   <div class="band"><div class="wrap"><dl class="rows">{qa}</dl></div></div>
 </section>
 """
 
 # ---------- contact ----------
-options = "".join(f"<option>{e(t)}</option>" for t in ENQUIRY_TYPES)
+SLUG_OF = {v: k for k, v in NAMES.items()}
+options = "".join(f'<option data-slug="{SLUG_OF.get(t, "")}">{e(t)}</option>' for t in ENQUIRY_TYPES)
 contact = f"""
-<section id="contact" data-view>
+<section id="contact">
   {viewhead("Contact", "Contact.", "Call, write or book a time. If you already hold a policy with us and need to claim, the Claims page sets out what to do.")}
   <div class="band"><div class="wrap contact">
     <div>
@@ -325,7 +417,7 @@ contact = f"""
       </div>
       <div class="form__foot">
         <button class="btn btn--ink" type="submit">Email this request</button>
-        <p>We use these details only to respond to your enquiry. See our <a href="#privacy">privacy policy</a>.</p>
+        <p>We use these details only to respond to your enquiry. See our <a href="/privacy-policy">privacy policy</a>.</p>
       </div>
       <p class="form__status" id="form-status" role="status" tabindex="-1" hidden>Your email program should now open with this request ready to send. If nothing opens, email {F['email']} or call {F['phone']}.</p>
     </form>
@@ -340,7 +432,7 @@ def ul(items):
 
 # ---------- privacy ----------
 privacy = f"""
-<section id="privacy" data-view>
+<section id="privacy">
   {viewhead("Legal", "Privacy policy.", "How we collect, use, disclose and protect personal information.")}
   <div class="band"><div class="wrap"><div class="legal">
     <p class="legal__date">Last updated December 2026</p>
@@ -414,7 +506,7 @@ privacy = f"""
 
 # ---------- terms ----------
 terms = f"""
-<section id="terms" data-view>
+<section id="terms">
   {viewhead("Legal", "Terms and conditions.", "The terms on which we provide insurance broking services and this website.")}
   <div class="band"><div class="wrap"><div class="legal">
     <p class="legal__date">Last updated December 2026</p>
@@ -428,7 +520,7 @@ terms = f"""
     <p>As a client, you agree to:</p>
     {ul(["Provide accurate and complete information for insurance applications", "Disclose all facts relevant to your cover", "Pay premiums and fees when they are due", "Tell us promptly if your circumstances change", "Read your policy documents carefully"])}
     <h2>4. Our responsibilities</h2>
-    <p>We will provide insurance broking services with professional care, including advising you on insurance products that may be suitable. The decision to purchase insurance is yours. We are not liable for gaps in cover where you decline cover we have recommended.</p>
+    <p>We will provide insurance broking services with professional care, including giving you general information about the insurance products available. Any advice we give is general advice and does not take your objectives, financial situation or needs into account. The decision to purchase insurance is yours. We are not liable for gaps in cover where you decline cover we have offered.</p>
     <h2>5. Premiums</h2>
     <p>Premiums must be paid by the due date. If a premium is not paid, the insurer may cancel the cover. We are not responsible for a lapse in cover caused by non-payment.</p>
     <h2>6. Claims</h2>
@@ -448,16 +540,16 @@ terms = f"""
 """
 
 # ---------- footer ----------
-cover_links = "".join(f'<li><a href="#{c[0]}">{e(c[1])}</a></li>' for g in COVER_GROUPS for c in g[2])
+cover_links = "".join(f'<li><a href="/services/{c[0]}">{e(c[1])}</a></li>' for g in COVER_GROUPS for c in g[2])
 footer = f"""
 <footer class="foot on-dark">
   <div class="wrap">
     <div class="foot__grid">
-      <a class="foot__logo" href="#home" aria-label="{F['name']}, home"><img src="assets/logo-stacked-white.svg" width="184" height="166" alt="Biltmore Insurance. Protection &amp; Peace of Mind"></a>
+      <a class="foot__logo" href="/" aria-label="{F['name']}, home"><img src="/assets/logo-stacked-white.svg" width="184" height="166" alt="Biltmore Insurance. Protection &amp; Peace of Mind"></a>
       <div><h2>Cover</h2><ul class="foot__cols">{cover_links}</ul></div>
       <div><h2>The firm</h2><ul>
-        <li><a href="#about">About</a></li><li><a href="#how-we-work">How we work</a></li><li><a href="#claims">Claims</a></li>
-        <li><a href="#questions">Questions</a></li><li><a href="#complaints">Complaints</a></li><li><a href="#contact">Contact</a></li><li><a href="https://partners.biltmoreinsurancegroup.com/">Partner login</a></li></ul></div>
+        <li><a href="/about">About</a></li><li><a href="/#how-we-work">How we work</a></li><li><a href="/claims">Claims</a></li><li><a href="/guides">Guides</a></li>
+        <li><a href="/faq">Questions</a></li><li><a href="/about#complaints">Complaints</a></li><li><a href="/contact">Contact</a></li><li><a href="https://partners.biltmoreinsurancegroup.com/">Partner login</a></li></ul></div>
       <div><h2>Office</h2>
         <address>{F['street']}<br>{F['locality']}<br>{PHONE_LINK}<br>{EMAIL_LINK}<br>{F['hours']}</address>
         <p style="margin-top:.9rem"><a href="{F['facebook']}" target="_blank" rel="noopener">Facebook</a></p>
@@ -470,7 +562,7 @@ footer = f"""
     </div>
     <div class="foot__base">
       <p>&copy; 2026 {F['company']}</p>
-      <ul><li><a href="#privacy">Privacy policy</a></li><li><a href="#terms">Terms and conditions</a></li></ul>
+      <ul><li><a href="/privacy-policy">Privacy policy</a></li><li><a href="/terms-conditions">Terms and conditions</a></li></ul>
     </div>
   </div>
 </footer>
@@ -478,35 +570,17 @@ footer = f"""
 
 script = r"""
 (function(){
-  var views=[].slice.call(document.querySelectorAll('[data-view]'));
-  var navLinks=[].slice.call(document.querySelectorAll('[data-nav]'));
-  var btn=document.getElementById('menu-toggle'), nav=document.getElementById('site-nav');
-  function menu(open){ nav.classList.toggle('is-open',open); btn.setAttribute('aria-expanded',open?'true':'false'); }
-  btn.addEventListener('click',function(){ menu(!nav.classList.contains('is-open')); });
-  function show(first){
-    var id=''; try{ id=decodeURIComponent((location.hash||'').slice(1)); }catch(err){}
-    var target=id?document.getElementById(id):null;
-    var view=target?target.closest('[data-view]'):null;
-    if(target && !view && !first){ return; }
-    if(!view){ view=document.getElementById('home'); target=null; }
-    views.forEach(function(v){ v.classList.toggle('is-active',v===view); });
-    navLinks.forEach(function(a){ if(a.getAttribute('data-nav')===view.id){ a.setAttribute('aria-current','page'); } else { a.removeAttribute('aria-current'); } });
-    menu(false);
-    if(target && target.tagName==='DETAILS'){ [].forEach.call(view.querySelectorAll('details.entry[open]'),function(d){ if(d!==target){ d.open=false; } }); target.open=true; }
-    if(target && target!==view){ target.scrollIntoView(); }
-    else if(!first){ window.scrollTo(0,0); window.requestAnimationFrame(function(){ window.scrollTo(0,0); }); }
-    if(!first){ var h=(target&&target!==view)?(target.tagName==='DETAILS'?target.querySelector('summary'):target):view.querySelector('h1'); if(h){ if(!h.hasAttribute('tabindex')){ h.setAttribute('tabindex','-1'); } try{ h.focus({preventScroll:true}); }catch(err){} } }
-  }
-  window.addEventListener('hashchange',function(){ show(false); });
-  var bar=document.getElementById('bar'), brand=document.getElementById('brand');
-  if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ bar.classList.toggle('is-stuck',!en[0].isIntersecting); }).observe(brand); }
-  show(true);
-
-  var form=document.getElementById('enquiry'), status=document.getElementById('form-status'), type=document.getElementById('f-type');
-  document.addEventListener('click',function(ev){
-    var a=ev.target.closest?ev.target.closest('[data-cover]'):null;
-    if(a){ type.value=a.getAttribute('data-cover'); }
+  var d=document, btn=d.getElementById('menu-toggle'), nav=d.getElementById('site-nav');
+  btn.addEventListener('click',function(){
+    var open=nav.classList.toggle('is-open'); btn.setAttribute('aria-expanded',open?'true':'false');
   });
+  var bar=d.getElementById('bar'), brand=d.getElementById('brand');
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ bar.classList.toggle('is-stuck',!en[0].isIntersecting); }).observe(brand); }
+
+  var form=d.getElementById('enquiry'); if(!form){ return; }
+  var status=d.getElementById('form-status'), type=d.getElementById('f-type');
+  var want=(/[?&]cover=([a-z-]+)/.exec(location.search)||[])[1];
+  if(want){ [].forEach.call(type.options,function(o){ if(o.getAttribute('data-slug')===want){ type.value=o.value; } }); }
   form.addEventListener('submit',function(ev){
     ev.preventDefault();
     var v=function(n){ return (form.elements[n].value||'').trim(); };
@@ -515,17 +589,28 @@ script = r"""
     lines.push('Type of cover: '+v('cover'));
     if(v('message')){ lines.push('',v('message')); }
     var href=form.getAttribute('action')+'?subject='+encodeURIComponent('Request for a quotation: '+v('cover'))+'&body='+encodeURIComponent(lines.join('\n'));
-    var a=document.createElement('a'); a.href=href; a.style.display='none'; document.body.appendChild(a);
+    var a=d.createElement('a'); a.href=href; a.style.display='none'; d.body.appendChild(a);
     try{ a.click(); }catch(err){}
-    document.body.removeChild(a);
+    d.body.removeChild(a);
     status.hidden=false; status.focus();
   });
 })();
 """
 
+# The site used to be one page with # addresses. Old links that still arrive at the home page are sent on.
+OLD = {"cover": "/services", "by-industry": "/services#by-industry", "by-class": "/services#by-class",
+       "personal-cover": "/services#personal-cover", "claims": "/claims", "about": "/about", "licence": "/about#licence",
+       "complaints": "/about#complaints", "questions": "/faq", "contact": "/contact", "enquiry": "/contact#enquiry",
+       "privacy": "/privacy-policy", "terms": "/terms-conditions"}
+OLD.update({s: f"/services/{s}" for s in NAMES})
+forward = f"(function(){{var m={json.dumps(OLD, separators=(',', ':'))},k=location.hash.slice(1);if(Object.prototype.hasOwnProperty.call(m,k)){{location.replace(m[k]);}}}})();"
+
 ld = {
     "@context": "https://schema.org",
     "@type": "InsuranceAgency",
+    "@id": FIRM["url"] + "/#firm",
+    "image": FIRM["url"] + "/assets/social-card.png",
+    "logo": FIRM["url"] + "/assets/apple-touch-icon.png",
     "name": FIRM["name"],
     "legalName": FIRM["company"],
     "description": "Sydney insurance brokerage arranging general insurance for Australian businesses and private clients.",
@@ -541,58 +626,132 @@ ld = {
     "sameAs": [FIRM["facebook"]],
 }
 
-import base64
+import hashlib
+import re
+import shutil
 
+URL = FIRM["url"]
+OUT = ROOT / "site"
 FONTS = [("Cormorant Garamond", 400, "normal", "cormorant-garamond-400"),
          ("Cormorant Garamond", 500, "normal", "cormorant-garamond-500"),
          ("Cormorant Garamond", 400, "italic", "cormorant-garamond-400-italic"),
          ("Inter", 400, "normal", "inter-400"), ("Inter", 500, "normal", "inter-500"), ("Inter", 600, "normal", "inter-600")]
-faces = ""
-for fam, wt, style, name in FONTS:
-    data = base64.b64encode((ROOT / "fonts" / f"{name}.woff2").read_bytes()).decode()
-    faces += (f'@font-face{{font-family:"{fam}";font-weight:{wt};font-style:{style};font-display:block;'
-              f'src:url("data:font/woff2;base64,{data}") format("woff2")}}\n')
-css = (ROOT / "styles.css").read_text().replace("/*FONTS*/\n", faces)
-DESCRIPTION = ("Biltmore Insurance Group is a Sydney insurance brokerage arranging general insurance for Australian "
-               "businesses and private clients, with support at renewal and at claim time.")
-page = f"""<!DOCTYPE html>
+faces = "".join(f'@font-face{{font-family:"{fam}";font-weight:{wt};font-style:{st};font-display:swap;'
+                f'src:url("fonts/{n}.woff2") format("woff2")}}\n' for fam, wt, st, n in FONTS)
+css = (ROOT / "styles.css").read_text(encoding="utf-8").replace("/*FONTS*/\n", faces)
+(OUT / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
+for *_, n in FONTS:
+    shutil.copyfile(ROOT / "fonts" / f"{n}.woff2", OUT / "assets" / "fonts" / f"{n}.woff2")
+(OUT / "assets" / "site.css").write_text(css, encoding="utf-8")
+(OUT / "assets" / "site.js").write_text(script.strip() + "\n", encoding="utf-8")
+VER = hashlib.sha256((css + script).encode()).hexdigest()[:8]
+
+
+def crumbs_ld(trail):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": URL + u} for i, (n, u) in enumerate(trail, 1)]}
+
+
+def text(s):
+    return html.unescape(re.sub(r"<[^>]+>", "", s))
+
+
+# path, title, description, body, nav key, share image, structured data
+PAGES = [
+    ("/", "Insurance Brokers Sydney | Biltmore Insurance Group",
+     "Biltmore Insurance Group is a Sydney insurance broker arranging general insurance for businesses and private clients across Australia.",
+     home, "", "social-card.png", [ld, {"@context": "https://schema.org", "@type": "WebSite", "name": FIRM["name"], "url": URL + "/"}]),
+    ("/services", "Business and Personal Insurance Cover | Biltmore",
+     "The industries and classes of insurance that Biltmore Insurance Group arranges, from trades and transport to cyber, property and professional indemnity.",
+     cover, "services", "social-card.png", [crumbs_ld([("Home", "/"), ("Cover", "/services")])]),
+    ("/guides", "Insurance Guides for Australian Businesses | Biltmore",
+     "Plain-English guides to certificates of currency, disclosure, under-insurance, claims-made policies, contract clauses and preparing for renewal.",
+     guides, "guides", "social-card.png", [crumbs_ld([("Home", "/"), ("Guides", "/guides")])]),
+    ("/claims", "How to Make an Insurance Claim | Biltmore",
+     "How to make an insurance claim with Biltmore Insurance Group: the steps, what to have ready, and what to do in the meantime.",
+     claims, "claims", "social-card.png", [crumbs_ld([("Home", "/"), ("Claims", "/claims")])]),
+    ("/about", "About Our Sydney Insurance Brokerage | Biltmore",
+     "About Biltmore Insurance Group: who you will deal with, how we are licensed and paid, where we work and how to make a complaint.",
+     about, "about", "social-card.png", [crumbs_ld([("Home", "/"), ("About", "/about")])]),
+    ("/faq", "Insurance Broker Questions Answered | Biltmore",
+     "Answers to common questions about using an insurance broker: quotations, costs, timing, the information needed, existing policies and claims.",
+     questions, "faq", "social-card.png", [crumbs_ld([("Home", "/"), ("Questions", "/faq")]), {
+         "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": text(a.format(
+                 booking="", phone=FIRM["phone"], licence_sentence=LICENCE_SENTENCE, life_sentence=LIFE_SENTENCE))}}
+             for q, a in QUESTIONS]}]),
+    ("/contact", "Contact a Sydney Insurance Broker | Biltmore",
+     "Contact Biltmore Insurance Group on 0497 715 647, by email or at Kent Street, Sydney. Request a quotation or book a 30-minute call.",
+     contact, "contact", "social-card.png", [crumbs_ld([("Home", "/"), ("Contact", "/contact")])]),
+    ("/privacy-policy", "Privacy Policy | Biltmore Insurance Group",
+     "How Biltmore Insurance Group collects, uses, discloses and protects personal information under the Privacy Act and Australian Privacy Principles.",
+     privacy, "", "social-card.png", []),
+    ("/terms-conditions", "Terms and Conditions | Biltmore Insurance Group",
+     "The terms on which Biltmore Insurance Group provides insurance broking services and this website, including payment, claims and liability.",
+     terms, "", "social-card.png", []),
+]
+for _label, _key, items in COVER_GROUPS:
+    for item in items:
+        slug, x = item[0], EXTRA[item[0]]
+        path = f"/services/{slug}"
+        service = {"@context": "https://schema.org", "@type": "Service", "name": x["h1"], "serviceType": x["h1"],
+                   "description": x["desc"], "url": URL + path, "provider": {"@id": URL + "/#firm", "@type": "InsuranceAgency", "name": FIRM["name"], "url": URL + "/"},
+                   "areaServed": {"@type": "Country", "name": "Australia"}}
+        PAGES.append((path, x["title"], x["desc"], cover_page(*item), "services", f"img/{x['img']}.jpg",
+                      [crumbs_ld([("Home", "/"), ("Cover", "/services"), (item[1], path)]), service]))
+for g in GUIDES:
+    path = f"/guides/{g[0]}"
+    article = {"@context": "https://schema.org", "@type": "Article", "headline": g[2], "description": g[4],
+               "image": f"{URL}/assets/img/{g[5]}.jpg", "datePublished": "2026-12-24", "dateModified": "2026-12-24",
+               "mainEntityOfPage": URL + path, "author": {"@type": "Organization", "name": FIRM["name"], "url": URL + "/"},
+               "publisher": {"@type": "Organization", "name": FIRM["name"], "logo": {"@type": "ImageObject", "url": URL + "/assets/apple-touch-icon.png"}}}
+    PAGES.append((path, g[3], g[4], guide_page(*g), "guides", f"img/{g[5]}.jpg",
+                  [crumbs_ld([("Home", "/"), ("Guides", "/guides"), (g[1], path)]), article]))
+
+
+def render(path, title, desc, body, nav, image, data):
+    head_nav = header.replace(f'data-nav="{nav}"', f'data-nav="{nav}" aria-current="page"') if nav else header
+    schema = "".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>\n' for d in data)
+    forwarder = f"<script>{forward}</script>\n" if path == "/" else ""
+    return f"""<!DOCTYPE html>
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>__TITLE__</title>
-<meta name="description" content="{DESCRIPTION}">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#161A4D">
-<link rel="canonical" href="{FIRM['url']}/">
-<link rel="icon" href="assets/crest.svg" type="image/svg+xml">
-<link rel="icon" href="assets/favicon-64.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:type" content="website">
+<link rel="canonical" href="{URL}{path}">
+<link rel="icon" href="/assets/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:type" content="{'article' if path.startswith('/guides/') else 'website'}">
 <meta property="og:site_name" content="{F['name']}">
-<meta property="og:title" content="{F['name']}">
-<meta property="og:description" content="{DESCRIPTION}">
-<meta property="og:url" content="{FIRM['url']}/">
-<meta property="og:image" content="{FIRM['url']}/assets/social-card.png">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{URL}{path}">
+<meta property="og:image" content="{URL}/assets/{image}">
 <meta property="og:locale" content="en_AU">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.className='js';</script>
-<style>
-{css}</style>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-</head>
+{forwarder}<script>document.documentElement.className='js';</script>
+<link rel="preload" href="/assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v={VER}">
+{schema}</head>
 <body>
-{header}
-<main id="main">
-{home}{cover}{claims}{about}{questions}{contact}{privacy}{terms}
-</main>
+{head_nav}
+<main id="main">{body}</main>
 {footer}
-<script>{script}</script>
+<script src="/assets/site.js?v={VER}" defer></script>
 </body>
 </html>
 """
-# site/ is what Cloudflare publishes. preview/ is the same page under its short name, for the Claude preview.
-for folder, title in (("site", "Biltmore Insurance Group | Insurance brokers, Sydney"), ("preview", "Biltmore Insurance Group")):
-    out = ROOT / folder / "index.html"
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(page.replace("__TITLE__", title), encoding="utf-8")
-    print("wrote", out, out.stat().st_size, "bytes")
+
+
+for page in PAGES:
+    out = OUT / ("index.html" if page[0] == "/" else page[0].lstrip("/") + ".html")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render(*page), encoding="utf-8")
+(OUT / "sitemap.xml").write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(f"  <url><loc>{URL}{p[0]}</loc></url>\n" for p in PAGES) + "</urlset>\n", encoding="utf-8")
+print("wrote", len(PAGES), "pages")
