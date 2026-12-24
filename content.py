@@ -176,7 +176,7 @@ COVER_GROUPS = [
           ("Income protection", "A monthly benefit that replaces part of your income while you are unable to work through illness or injury."),
           ("Total and permanent disability", "A lump sum paid if you are permanently unable to work."),
           ("Trauma cover", "A lump sum paid on diagnosis of a specified serious condition, such as cancer, heart attack or stroke.")],
-         "Life insurance sits outside our general insurance authorisation. It is arranged through Oasis Insurance Pty Ltd (ABN 68 115 464 750), which holds Australian Financial Services Licence No. 293770, and you receive that licensee’s Financial Services Guide before any advice is given. Any advice about life insurance is general advice only: it does not take your objectives, financial situation or needs into account. Life insurance products are issued by life insurance companies, on the terms set out in the Product Disclosure Statement."),
+         "Life insurance advice is separate from our general insurance services and comes under a different licence. Life insurance is arranged through Oasis Insurance Pty Ltd (ABN 68 115 464 750), which holds Australian Financial Services Licence No. 293770, and you receive that licensee’s Financial Services Guide before any life insurance advice is given. That advice explains life insurance products and how they work. It is not personal advice: it does not take your objectives, financial situation or needs into account, and we cannot recommend a policy or an amount of cover for you. Life insurance products are issued by life insurance companies, on the terms set out in the Product Disclosure Statement."),
     ]),
 ]
 

@@ -396,7 +396,7 @@ EXTRA = {
     "life-insurance": dict(
         h1="Life insurance",
         title="Life Insurance and Income Protection | Biltmore",
-        desc="Life cover, income protection, TPD and trauma cover explained in general terms. Arranged through Oasis Insurance Pty Ltd, AFSL 293770.",
+        desc="Life cover, income protection, TPD and trauma cover explained. Separate from general insurance and arranged through Oasis Insurance Pty Ltd, AFSL 293770.",
         img="home",
         ask=["Age, occupation and smoking status", "Health and family medical history", "Income, and how it is earned", "Hazardous work or pastimes", "Cover you already hold, including through superannuation"],
         out=["Conditions excluded when the policy was issued", "Illness or injury within a waiting or qualifying period", "Conditions that do not meet the policy’s definition", "Matters that should have been disclosed and were not"],

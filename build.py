@@ -23,7 +23,7 @@ LICENCE_PERSON = (
     "The authorisation covers general insurance products."
 )
 LIFE_SENTENCE = (
-    f"Life insurance is arranged through {F['life_licensee']} (ABN {F['life_licensee_abn']}), "
+    f"Life insurance is separate from general insurance. It is arranged through {F['life_licensee']} (ABN {F['life_licensee_abn']}), "
     f"which holds Australian Financial Services Licence No. {F['life_afsl']}."
 )
 GENERAL_WARNING = (
@@ -286,7 +286,7 @@ def cover_page(slug, name, short, who, summary, incl, note):
   <div class="band"><div class="wrap split">
     <div><h2>What it usually includes</h2>
       <p class="who">Arranged for: {e(who[0].lower() + who[1:])}</p>
-      <div class="note"><h3>{"How this is licensed" if life else "Worth knowing"}</h3><p>{e(note)}</p></div></div>
+      <div class="note"><h3>{"About life insurance advice" if life else "Worth knowing"}</h3><p>{e(note)}</p></div></div>
     <dl class="incl">{dl}</dl>
   </div></div>
   <div class="band band--paper"><div class="wrap lists">
@@ -393,7 +393,7 @@ about = f"""
       <h2>How we are licensed</h2>
       <div>
         <p>{LICENCE_SENTENCE} {LICENCE_PERSON}</p>
-        <p>Life insurance sits outside that authorisation. {LIFE_SENTENCE} You receive that licensee&rsquo;s Financial Services Guide before any advice is given.</p>
+        <p>{LIFE_SENTENCE} You receive that licensee&rsquo;s Financial Services Guide before any life insurance advice is given.</p>
         {spec([("Company", F['company']), ("ABN", F['abn']), ("ACN", F['acn']), ("Authorised rep.", f"No. {F['ar_company']} (company)<br>No. {F['ar_person']} (Evan Misra)"), ("Licensee", F['licensee']), ("AFS licence", f"No. {F['afsl']}"), ("Life licensee", f"{F['life_licensee']}<br>AFS licence No. {F['life_afsl']}")])}
       </div>
     </section>
