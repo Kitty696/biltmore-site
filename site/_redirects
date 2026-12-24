@@ -1,6 +1,6 @@
 # Addresses from the previous site, sent to the matching part of the new one.
 /services /#cover 301
-/services/life-insurance /#life-insurance 301
+/services/life-insurance /#cover 301
 /services/commercial-property /#commercial-property 301
 /services/transport-logistics /#transport-logistics 301
 /services/trades-construction /#trades-construction 301

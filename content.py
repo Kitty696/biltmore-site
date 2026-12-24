@@ -180,6 +180,12 @@ COVER_GROUPS = [
     ]),
 ]
 
+# Life insurance is hidden until the Oasis appointment is finished. Set to True to
+# bring back the cover entry, licensing details, question wording and enquiry option.
+SHOW_LIFE = False
+if not SHOW_LIFE:
+    COVER_GROUPS = [g for g in COVER_GROUPS if g[1] != "personal"]
+
 STEPS = [
     ("A first conversation",
      "We begin with a 30-minute call, by phone or video, to understand what your business does, what it owns and what it could be held liable for. There is no charge for this conversation."),
@@ -227,7 +233,7 @@ STATES = "New South Wales, Victoria, Queensland, Western Australia, South Austra
 # (question, answer html)
 QUESTIONS = [
     ("What types of insurance do you arrange?",
-     "General insurance for businesses and individuals: commercial property, public and products liability, professional indemnity, cyber, management liability, transport, trades and construction, farm, and cover for particular industries. Life insurance is arranged through Oasis Insurance Pty Ltd under its own licence. The full list is on the <a href=\"#cover\">Cover</a> page."),
+     "General insurance for businesses and individuals: commercial property, public and products liability, professional indemnity, cyber, management liability, transport, trades and construction, farm, and cover for particular industries.{life_cover} The full list is on the <a href=\"#cover\">Cover</a> page."),
     ("How do I get a quotation?",
      "<a href=\"{booking}\" target=\"_blank\" rel=\"noopener\">Book a 30-minute call</a>, phone {phone}, or send a request from the <a href=\"#enquiry\">Contact</a> page. We will ask about your business and what you want to protect, then approach insurers on your behalf."),
     ("How long does it take?",
@@ -245,7 +251,7 @@ QUESTIONS = [
     ("How do I make a claim?",
      "Contact us as soon as something happens. We help you lodge the claim and deal with the insurer on your behalf. The steps are set out on the <a href=\"#claims\">Claims</a> page."),
     ("Are you licensed?",
-     "{licence_sentence} {life_sentence} More detail is on the <a href=\"#licence\">About</a> page."),
+     "{licence_sentence}{life_sentence} More detail is on the <a href=\"#licence\">About</a> page."),
 ]
 
 ENQUIRY_TYPES = ["General business insurance"] + [c[1] for g in COVER_GROUPS for c in g[2]] + ["Something else"]
