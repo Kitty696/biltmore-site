@@ -39,3 +39,8 @@ The footer and About page name the licensees the business acts under. Check thos
 General information only. Do not say that cover suits a client or satisfies a contract, and do not quote premiums.
 Avoid: independent, impartial, unbiased, financial adviser, financial planner, guaranteed, fully covered, complete protection, best policy.
 New or changed website content needs the licensee's written consent before it is published.
+
+## Speed and motion
+- `build.py` puts the styles inside each page so nothing blocks the first paint. `site/assets/site.css` is still written for the not-found page.
+- Change `UPDATED` in `build.py` when page content changes. It sets the date in the sitemap.
+- Animation is brief and happens once. It lives in the "Motion" part of `styles.css` and the entrance code in `build.py`. It is off for visitors who ask for reduced motion, and no content depends on it.

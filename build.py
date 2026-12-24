@@ -1,7 +1,10 @@
 """Builds the Biltmore Insurance Group site: run `python3 build.py` after editing content.py, pages.py or styles.css."""
+import hashlib
 import html
 import json
 import pathlib
+import re
+import shutil
 
 from pages import EXTRA, GUIDES, IMAGES
 from content import (FIRM, COVER_GROUPS, STEPS, CLAIM_STEPS, CLAIM_READY,
@@ -35,6 +38,10 @@ EMAIL_LINK = f'<a href="mailto:{F["email"]}">{F["email"].replace("@", "@<wbr>")}
 BOOK = f'href="{F["booking"]}" target="_blank" rel="noopener"'
 
 
+def text(s):
+    return html.unescape(re.sub(r"<[^>]+>", "", s))
+
+
 def spec(rows):
     return '<dl class="spec">' + "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in rows) + "</dl>"
 
@@ -51,13 +58,13 @@ header = f"""
 <a class="skip" href="#main">Skip to content</a>
 <header class="top on-dark brand" id="brand">
   <div class="wrap brand__in">
-    <a class="brand__logo" href="/" aria-label="{F['name']}, home"><img src="/assets/logo-horizontal-white.svg" width="309" height="96" alt="Biltmore Insurance. Protection &amp; Peace of Mind"></a>
+    <a class="brand__logo" href="/" aria-label="{F['name']}, home"><img src="/assets/logo-horizontal-white.svg" width="309" height="96" loading="lazy" alt="Biltmore Insurance. Protection &amp; Peace of Mind"></a>
     <p class="brand__side"><span>{F['hours']}</span> <a class="brand__phone" href="{F['phone_href']}">{F['phone']}</a></p>
   </div>
 </header>
 <div class="bar on-dark" id="bar">
   <div class="wrap bar__in">
-    <a class="bar__crest" href="/" aria-label="{F['name']}, home"><img src="/assets/crest.svg" width="43" height="48" alt="Biltmore Insurance"></a>
+    <a class="bar__crest" href="/" aria-label="{F['name']}, home"><img src="/assets/crest-small.webp" width="43" height="48" alt="Biltmore Insurance"></a>
     <nav class="nav" id="site-nav" aria-label="Main">
       <ul>{''.join(f'<li><a href="/{i}" data-nav="{i}">{t}</a></li>' for i, t in NAV)}<li class="nav__cta"><a href="/contact#enquiry">Request a quotation</a></li><li class="nav__cta"><a href="https://partners.biltmoreinsurancegroup.com/">Partner login</a></li></ul>
     </nav>
@@ -70,6 +77,21 @@ header = f"""
 """
 
 # ---------- home ----------
+def picture(name, cls="", eager=False, sizes="(max-width:64rem) 92vw, 46vw"):
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img class="{cls}" src="/assets/img/{name}.webp" srcset="/assets/img/{name}-720.webp 720w, /assets/img/{name}.webp 1440w" '
+            f'sizes="{sizes}" width="1440" height="810" alt="{e(IMAGES[name])}" decoding="async" {load}>')
+
+
+def guide_card(g, tag="h2", sizes="(max-width:52rem) 92vw, 46vw"):
+    return (f'<li><a class="guide" href="/guides/{g[0]}"><span class="guide__img">{picture(g[5], sizes=sizes)}</span>'
+            f'<{tag}>{e(g[2])}</{tag}><p>{e(g[4])}</p></a></li>')
+
+
+HOME_GUIDES = "".join(guide_card(g, "h3", "(max-width:52rem) 92vw, 30vw") for k in
+                      ("public-liability-or-professional-indemnity", "certificate-of-currency", "underinsurance")
+                      for g in GUIDES if g[0] == k)
+
 sched_rows = ""
 for label, key, items in COVER_GROUPS:
     sched_rows += f'<h3 class="sched__group">{e(label)}</h3><ul>'
@@ -84,7 +106,7 @@ home = f"""
 <section id="home">
   <div class="top on-dark">
     <div class="hero">
-      <img class="hero__mark" src="/assets/crest.svg" width="576" height="642" alt="" aria-hidden="true">
+      <img class="hero__mark" src="/assets/crest.svg" width="576" height="642" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="wrap">
         <div class="frame"><i></i><i></i><i></i><i></i>
           <div class="hero__grid">
@@ -158,6 +180,16 @@ home = f"""
 
   <div class="band band--paper">
     <div class="wrap">
+      <div class="sched-head">
+        <div><p class="pre">Guides</p><h2>Insurance, explained plainly.</h2></div>
+        <p class="soft">Short guides to the terms and documents clients ask about most. <a href="/guides">See all guides</a></p>
+      </div>
+      <ul class="guides guides--three">{HOME_GUIDES}</ul>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
       <div class="frame frame--light"><i></i><i></i><i></i><i></i>
         <div class="reach">
           <div>
@@ -193,12 +225,6 @@ NAMES = {c[0]: c[1] for g in COVER_GROUPS for c in g[2]}
 GROUP_ID = {"industry": "by-industry", "class": "by-class", "personal": "personal-cover"}
 
 
-def picture(name, cls="", eager=False, sizes="(max-width:64rem) 92vw, 46vw"):
-    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
-    return (f'<img class="{cls}" src="/assets/img/{name}.webp" srcset="/assets/img/{name}-720.webp 720w, /assets/img/{name}.webp 1440w" '
-            f'sizes="{sizes}" width="1440" height="810" alt="{e(IMAGES[name])}" decoding="async" {load}>')
-
-
 def pagehead(trail, pre, title, lede, img, actions=""):
     """Midnight opening for cover pages and guides: breadcrumb, title, standfirst and one photograph."""
     crumbs = "".join(f'<li><a href="{u}">{e(n)}</a></li>' for n, u in trail[:-1]) + f'<li aria-current="page">{e(trail[-1][0])}</li>'
@@ -232,7 +258,7 @@ for label, key, items in COVER_GROUPS:
 
 cover = f"""
 <section>
-  {viewhead("Schedule of cover", "Cover we arrange.", "Choose an industry or a class of cover for what it usually includes, what is commonly left out and what insurers will ask.", f'<div class="jump">{jump}</div>')}
+  {viewhead("Schedule of cover", "Insurance cover we arrange.", "Choose an industry or a class of cover for what it usually includes, what is commonly left out and what insurers will ask.", f'<div class="jump">{jump}</div>')}
   <div class="band"><div class="wrap">
     {entries}
     <p class="soft after">These descriptions are a general guide. What a policy covers is set out in its wording and schedule, and insurers differ.</p>
@@ -282,9 +308,7 @@ def cover_page(slug, name, short, who, summary, incl, note):
 
 
 # ---------- guides ----------
-guide_rows = "".join(
-    f'<li><a class="guide" href="/guides/{s}">{picture(i, sizes="(max-width:52rem) 92vw, 30vw")}<h2>{e(h)}</h2><p>{e(d)}</p></a></li>'
-    for s, n, h, _t, d, i, *_ in GUIDES)
+guide_rows = "".join(guide_card(g) for g in GUIDES)
 guides = f"""
 <section>
   {viewhead("Guides", "Insurance, explained plainly.", "Short guides to the terms and documents that clients ask us about most. They are general information, and each one can be read in a few minutes.")}
@@ -293,11 +317,27 @@ guides = f"""
 """
 
 
+def contents(body):
+    """Give each heading an id and return the body with a linked list of its sections."""
+    found = []
+
+    def mark(m):
+        label = text(m[1])
+        key = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+        found.append((key, label))
+        return f'<h2 id="{key}">{m[1]}</h2>'
+
+    body = re.sub(r"<h2>(.*?)</h2>", mark, body)
+    links = "".join(f'<li><a href="#{k}">{e(t)}</a></li>' for k, t in found)
+    return body, f'<nav class="toc" aria-label="On this page"><h2 class="toc__h">On this page</h2><ul>{links}</ul></nav>'
+
+
 def guide_page(slug, name, h1, _t, _d, img, stand, body, rel):
+    body, toc = contents(body)
     return f"""
 <article>
   {pagehead([("Home", "/"), ("Guides", "/guides"), (name, "")], "Guide", h1, stand, img)}
-  <div class="band"><div class="wrap"><div class="legal guide-body">
+  <div class="band"><div class="wrap guide-grid">{toc}<div class="legal guide-body">
     {body}
     <p class="legal__date guide-note">Published December 2026 by {F['name']}. {GENERAL_WARNING} It is not legal advice.</p>
   </div></div></div>
@@ -311,7 +351,7 @@ def guide_page(slug, name, h1, _t, _d, img, stand, body, rel):
 # ---------- claims ----------
 claims = f"""
 <section id="claims">
-  {viewhead("Claims", "Making a claim.", "Tell us as soon as something happens. Early notice protects your position under the policy and lets us start work with the insurer straight away.", spec([("Telephone", PHONE_LINK), ("Email", EMAIL_LINK), ("Hours", F['hours'])]) + '<p class="soft">If the matter is urgent and the office is closed, call the insurer&rsquo;s claims number shown on your policy schedule, then tell us as soon as you can.</p>')}
+  {viewhead("Claims", "Making an insurance claim.", "Tell us as soon as something happens. Early notice protects your position under the policy and lets us start work with the insurer straight away.", spec([("Telephone", PHONE_LINK), ("Email", EMAIL_LINK), ("Hours", F['hours'])]) + '<p class="soft">If the matter is urgent and the office is closed, call the insurer&rsquo;s claims number shown on your policy schedule, then tell us as soon as you can.</p>')}
   <div class="band"><div class="wrap">
     <div class="split">
       <div>
@@ -333,7 +373,7 @@ claims = f"""
 # ---------- about ----------
 about = f"""
 <section id="about">
-  {viewhead("The firm", "About the firm.", f"{F['name']} is an insurance brokerage based in Sydney. We arrange general insurance for businesses and private clients in every Australian state and territory.")}
+  {viewhead("The firm", "A Sydney insurance brokerage.", f"{F['name']} is an insurance brokerage based in Sydney. We arrange general insurance for businesses and private clients in every Australian state and territory.")}
   <div class="band"><div class="wrap rows">
     <section>
       <h2>What we do</h2>
@@ -389,7 +429,7 @@ for q, a in QUESTIONS:
 
 questions = f"""
 <section id="questions">
-  {viewhead("Questions", "Questions clients ask.", "Plain answers on how a brokerage works, what it costs and what we will need from you.")}
+  {viewhead("Questions", "Questions about using a broker.", "Plain answers on how a brokerage works, what it costs and what we will need from you.")}
   <div class="band"><div class="wrap"><dl class="rows">{qa}</dl></div></div>
 </section>
 """
@@ -399,7 +439,7 @@ SLUG_OF = {v: k for k, v in NAMES.items()}
 options = "".join(f'<option data-slug="{SLUG_OF.get(t, "")}">{e(t)}</option>' for t in ENQUIRY_TYPES)
 contact = f"""
 <section id="contact">
-  {viewhead("Contact", "Contact.", "Call, write or book a time. If you already hold a policy with us and need to claim, the Claims page sets out what to do.")}
+  {viewhead("Contact", "Contact a Sydney broker.", "Call, write or book a time. If you already hold a policy with us and need to claim, the Claims page sets out what to do.")}
   <div class="band"><div class="wrap contact">
     <div>
       {spec([("Telephone", PHONE_LINK), ("Email", EMAIL_LINK), ("Office", f"{F['street']}<br>{F['locality']}<br><span class='soft'>Meetings by appointment</span>"), ("Hours", F['hours']), ("Facebook", f'<a href="{F["facebook"]}" target="_blank" rel="noopener">Biltmore Insurance Group</a>')])}
@@ -545,7 +585,7 @@ footer = f"""
 <footer class="foot on-dark">
   <div class="wrap">
     <div class="foot__grid">
-      <a class="foot__logo" href="/" aria-label="{F['name']}, home"><img src="/assets/logo-stacked-white.svg" width="184" height="166" alt="Biltmore Insurance. Protection &amp; Peace of Mind"></a>
+      <a class="foot__logo" href="/" aria-label="{F['name']}, home"><img src="/assets/logo-stacked-white.svg" width="184" height="166" loading="lazy" decoding="async" alt="Biltmore Insurance. Protection &amp; Peace of Mind"></a>
       <div><h2>Cover</h2><ul class="foot__cols">{cover_links}</ul></div>
       <div><h2>The firm</h2><ul>
         <li><a href="/about">About</a></li><li><a href="/#how-we-work">How we work</a></li><li><a href="/claims">Claims</a></li><li><a href="/guides">Guides</a></li>
@@ -571,11 +611,21 @@ footer = f"""
 script = r"""
 (function(){
   var d=document, btn=d.getElementById('menu-toggle'), nav=d.getElementById('site-nav');
-  btn.addEventListener('click',function(){
-    var open=nav.classList.toggle('is-open'); btn.setAttribute('aria-expanded',open?'true':'false');
-  });
+  function menu(open){ nav.classList.toggle('is-open',open); btn.setAttribute('aria-expanded',open?'true':'false'); btn.textContent=open?'Close':'Menu'; }
+  btn.addEventListener('click',function(){ menu(!nav.classList.contains('is-open')); });
+  d.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&nav.classList.contains('is-open')){ menu(false); btn.focus(); } });
   var bar=d.getElementById('bar'), brand=d.getElementById('brand');
   if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ bar.classList.toggle('is-stuck',!en[0].isIntersecting); }).observe(brand); }
+
+  // Gentle entrance for content below the first screen. Nothing is hidden without this script, or when reduced motion is on.
+  if('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion:no-preference)').matches){
+    var soon=[].filter.call(d.querySelectorAll('.sched-head,.sched__group,.band li:has(>.sched__row),.split>*,.steps>li,.incl>div,.pair>div,.frame--light,.guides>li,.lists>*,.rows>*,.promise .wrap>*,.reading'),
+      function(el){ return el.getBoundingClientRect().top>innerHeight; });
+    var show=function(el){ el.classList.add('rv-in'); el.classList.remove('rv'); setTimeout(function(){ el.classList.remove('rv-in'); },700); };
+    var io=new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting){ io.unobserve(x.target); show(x.target); } }); },{rootMargin:'100000px 0px -6% 0px'});
+    soon.forEach(function(el){ el.classList.add('rv'); io.observe(el); });
+    addEventListener('beforeprint',function(){ soon.forEach(function(el){ el.classList.remove('rv'); }); });
+  }
 
   var form=d.getElementById('enquiry'); if(!form){ return; }
   var status=d.getElementById('form-status'), type=d.getElementById('f-type');
@@ -624,11 +674,10 @@ ld = {
                                   "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
                                   "opens": "09:00", "closes": "17:00"},
     "sameAs": [FIRM["facebook"]],
+    "identifier": {"@type": "PropertyValue", "propertyID": "ABN", "value": FIRM["abn"]},
+    "employee": {"@type": "Person", "name": FIRM["principal"], "jobTitle": FIRM["principal_title"],
+                 "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Sydney"}},
 }
-
-import hashlib
-import re
-import shutil
 
 URL = FIRM["url"]
 OUT = ROOT / "site"
@@ -637,13 +686,16 @@ FONTS = [("Cormorant Garamond", 400, "normal", "cormorant-garamond-400"),
          ("Cormorant Garamond", 400, "italic", "cormorant-garamond-400-italic"),
          ("Inter", 400, "normal", "inter-400"), ("Inter", 500, "normal", "inter-500"), ("Inter", 600, "normal", "inter-600")]
 faces = "".join(f'@font-face{{font-family:"{fam}";font-weight:{wt};font-style:{st};font-display:swap;'
-                f'src:url("fonts/{n}.woff2") format("woff2")}}\n' for fam, wt, st, n in FONTS)
+                f'src:url("/assets/fonts/{n}.woff2") format("woff2")}}\n' for fam, wt, st, n in FONTS)
 css = (ROOT / "styles.css").read_text(encoding="utf-8").replace("/*FONTS*/\n", faces)
 (OUT / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
 for *_, n in FONTS:
     shutil.copyfile(ROOT / "fonts" / f"{n}.woff2", OUT / "assets" / "fonts" / f"{n}.woff2")
 (OUT / "assets" / "site.css").write_text(css, encoding="utf-8")
 (OUT / "assets" / "site.js").write_text(script.strip() + "\n", encoding="utf-8")
+# The styles sit in each page so nothing blocks the first paint. site.css is still written for the not-found page.
+INLINE_CSS = re.sub(r"\s*\n\s*", "", re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+UPDATED = "2026-12-24"  # change when page content changes
 VER = hashlib.sha256((css + script).encode()).hexdigest()[:8]
 
 
@@ -652,15 +704,11 @@ def crumbs_ld(trail):
         {"@type": "ListItem", "position": i, "name": n, "item": URL + u} for i, (n, u) in enumerate(trail, 1)]}
 
 
-def text(s):
-    return html.unescape(re.sub(r"<[^>]+>", "", s))
-
-
 # path, title, description, body, nav key, share image, structured data
 PAGES = [
     ("/", "Insurance Brokers Sydney | Biltmore Insurance Group",
      "Biltmore Insurance Group is a Sydney insurance broker arranging general insurance for businesses and private clients across Australia.",
-     home, "", "social-card.png", [ld, {"@context": "https://schema.org", "@type": "WebSite", "name": FIRM["name"], "url": URL + "/"}]),
+     home, "", "social-card.png", [ld, {"@context": "https://schema.org", "@type": "WebSite", "@id": URL + "/#website", "name": FIRM["name"], "url": URL + "/", "inLanguage": "en-AU", "publisher": {"@id": URL + "/#firm"}}]),
     ("/services", "Business and Personal Insurance Cover | Biltmore",
      "The industries and classes of insurance that Biltmore Insurance Group arranges, from trades and transport to cyber, property and professional indemnity.",
      cover, "services", "social-card.png", [crumbs_ld([("Home", "/"), ("Cover", "/services")])]),
@@ -720,6 +768,7 @@ def render(path, title, desc, body, nav, image, data):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
+<meta name="robots" content="max-image-preview:large">
 <meta name="theme-color" content="#161A4D">
 <link rel="canonical" href="{URL}{path}">
 <link rel="icon" href="/assets/favicon-64.png" type="image/png" sizes="64x64">
@@ -735,7 +784,8 @@ def render(path, title, desc, body, nav, image, data):
 {forwarder}<script>document.documentElement.className='js';</script>
 <link rel="preload" href="/assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v={VER}">
+<style>{INLINE_CSS}</style>
+<script type="speculationrules">{{"prefetch":[{{"where":{{"href_matches":"/*"}},"eagerness":"moderate"}}]}}</script>
 {schema}</head>
 <body>
 {head_nav}
@@ -753,5 +803,5 @@ for page in PAGES:
     out.write_text(render(*page), encoding="utf-8")
 (OUT / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"  <url><loc>{URL}{p[0]}</loc></url>\n" for p in PAGES) + "</urlset>\n", encoding="utf-8")
+    + "".join(f"  <url><loc>{URL}{p[0]}</loc><lastmod>{UPDATED}</lastmod></url>\n" for p in PAGES) + "</urlset>\n", encoding="utf-8")
 print("wrote", len(PAGES), "pages")
