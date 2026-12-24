@@ -8,7 +8,7 @@ import shutil
 
 from pages import EXTRA, GUIDES, IMAGES
 from content import (FIRM, COVER_GROUPS, STEPS, CLAIM_STEPS, CLAIM_READY,
-                     CLAIM_MEANTIME, STATES, QUESTIONS, ENQUIRY_TYPES)
+                     CLAIM_MEANTIME, STATES, QUESTIONS, ENQUIRY_TYPES, SHOW_LIFE)
 
 ROOT = pathlib.Path(__file__).parent
 e = html.escape
@@ -25,7 +25,15 @@ LICENCE_PERSON = (
 LIFE_SENTENCE = (
     f"Life insurance is separate from general insurance. It is arranged through {F['life_licensee']} (ABN {F['life_licensee_abn']}), "
     f"which holds Australian Financial Services Licence No. {F['life_afsl']}."
-)
+) if SHOW_LIFE else ""
+LIFE_LICENCE_PARA = (
+    f"<p>{LIFE_SENTENCE} You receive that licensee&rsquo;s "
+    "Financial Services Guide before any life insurance advice is given.</p>"
+) if SHOW_LIFE else ""
+LIFE_SPEC = [("Life licensee", f"{F['life_licensee']}<br>AFS licence No. {F['life_afsl']}")] if SHOW_LIFE else []
+LIFE_ANSWER = f" {LIFE_SENTENCE}" if SHOW_LIFE else ""
+LIFE_COVER = ' Life insurance is arranged through Oasis Insurance Pty Ltd under its own licence.' if SHOW_LIFE else ""
+LIFE_TERMS = "Life insurance products are issued by life insurance companies. " if SHOW_LIFE else ""
 GENERAL_WARNING = (
     "The information on this website is general in nature. It does not take into account your objectives, "
     "financial situation or needs. Before deciding about any insurance product, consider whether it is appropriate "
@@ -236,7 +244,7 @@ def pagehead(trail, pre, title, lede, img, actions=""):
 
 def related(slugs, heading="Related cover"):
     rows = "".join(f'<li><a class="sched__row" href="/services/{s}"><span class="sched__name">{e(NAMES[s])}</span>'
-                   f'<span class="sched__inc">{e(SHORT[s])}</span><span class="sched__go" aria-hidden="true">Details</span></a></li>' for s in slugs)
+                   f'<span class="sched__inc">{e(SHORT[s])}</span><span class="sched__go" aria-hidden="true">Details</span></a></li>' for s in slugs if s in NAMES)
     return f'<h2 class="sched__group">{e(heading)}</h2><ul>{rows}</ul>'
 
 
@@ -393,8 +401,8 @@ about = f"""
       <h2>How we are licensed</h2>
       <div>
         <p>{LICENCE_SENTENCE} {LICENCE_PERSON}</p>
-        <p>{LIFE_SENTENCE} You receive that licensee&rsquo;s Financial Services Guide before any life insurance advice is given.</p>
-        {spec([("Company", F['company']), ("ABN", F['abn']), ("ACN", F['acn']), ("Authorised rep.", f"No. {F['ar_company']} (company)<br>No. {F['ar_person']} (Evan Misra)"), ("Licensee", F['licensee']), ("AFS licence", f"No. {F['afsl']}"), ("Life licensee", f"{F['life_licensee']}<br>AFS licence No. {F['life_afsl']}")])}
+        {LIFE_LICENCE_PARA}
+        {spec([("Company", F['company']), ("ABN", F['abn']), ("ACN", F['acn']), ("Authorised rep.", f"No. {F['ar_company']} (company)<br>No. {F['ar_person']} (Evan Misra)"), ("Licensee", F['licensee']), ("AFS licence", f"No. {F['afsl']}")] + LIFE_SPEC)}
       </div>
     </section>
     <section>
@@ -424,7 +432,7 @@ about = f"""
 # ---------- questions ----------
 qa = ""
 for q, a in QUESTIONS:
-    a = a.format(booking=F['booking'], phone=F['phone'], licence_sentence=LICENCE_SENTENCE, life_sentence=LIFE_SENTENCE)
+    a = a.format(booking=F['booking'], phone=F['phone'], licence_sentence=LICENCE_SENTENCE, life_sentence=LIFE_ANSWER, life_cover=LIFE_COVER)
     qa += f"<div><dt>{e(q)}</dt><dd><p>{a}</p></dd></div>"
 
 questions = f"""
@@ -572,7 +580,7 @@ terms = f"""
     <h2>9. Governing law</h2>
     <p>These terms are governed by the laws of Australia. Any dispute is subject to the exclusive jurisdiction of the Australian courts.</p>
     <h2>10. Information on this website</h2>
-    <p>{GENERAL_WARNING} Life insurance products are issued by life insurance companies. Product Disclosure Statements are available on request.</p>
+    <p>{GENERAL_WARNING} {LIFE_TERMS}Product Disclosure Statements are available on request.</p>
     <h2>11. Contact</h2>
     <p>{F['company']}<br>{F['street']}, {F['locality']}<br>{EMAIL_LINK}<br>{PHONE_LINK}</p>
   </div></div></div>
@@ -596,7 +604,7 @@ footer = f"""
       </div>
     </div>
     <div class="foot__legal">
-      <p>{LICENCE_SENTENCE} {LICENCE_PERSON} {LIFE_SENTENCE}</p>
+      <p>{LICENCE_SENTENCE} {LICENCE_PERSON}{" " + LIFE_SENTENCE if LIFE_SENTENCE else ""}</p>
       <p>{GENERAL_WARNING} Product Disclosure Statements are available on request.</p>
       <p>We acknowledge the Traditional Custodians of the land and sea on which we live, work and travel, and pay our respects to Elders past, present and emerging.</p>
     </div>
@@ -726,7 +734,7 @@ PAGES = [
      questions, "faq", "social-card.png", [crumbs_ld([("Home", "/"), ("Questions", "/faq")]), {
          "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": text(a.format(
-                 booking="", phone=FIRM["phone"], licence_sentence=LICENCE_SENTENCE, life_sentence=LIFE_SENTENCE))}}
+                 booking="", phone=FIRM["phone"], licence_sentence=LICENCE_SENTENCE, life_sentence=LIFE_ANSWER, life_cover=LIFE_COVER))}}
              for q, a in QUESTIONS]}]),
     ("/contact", "Contact a Sydney Insurance Broker | Biltmore",
      "Contact Biltmore Insurance Group on 0497 715 647, by email or at Kent Street, Sydney. Request a quotation or book a 30-minute call.",

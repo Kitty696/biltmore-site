@@ -5,3 +5,5 @@
 /questions /faq 301
 /privacy /privacy-policy 301
 /terms /terms-conditions 301
+# Life insurance is hidden (SHOW_LIFE in content.py). Remove this line when it returns.
+/services/life-insurance /services 302
