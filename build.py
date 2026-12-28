@@ -594,6 +594,7 @@ page = f"""<!DOCTYPE html>
 </main>
 {footer}
 <script>{script}</script>
+<script src="visits.js" defer></script>
 </body>
 </html>
 """
@@ -602,4 +603,5 @@ for folder, title in (("site", "Biltmore Insurance Group | Insurance brokers, Sy
     out = ROOT / folder / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(page.replace("__TITLE__", title), encoding="utf-8")
+    (out.parent / "visits.js").write_text((ROOT / "visits.js").read_text(encoding="utf-8"), encoding="utf-8")
     print("wrote", out, out.stat().st_size, "bytes")
