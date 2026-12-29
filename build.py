@@ -407,7 +407,7 @@ privacy = f"""
     <p>When you apply for insurance or make a claim, the law requires you to give insurers accurate and complete information. Failing to do so may affect your cover or your claim. We explain how this duty applies to the policy you are arranging, but you are responsible for the accuracy of what you provide.</p>
 
     <h2>9. This website</h2>
-    <p>Our website may collect information through cookies and similar technologies, through analytics tools that show us how the site is used, and through enquiry forms. You can control cookies in your browser settings. Disabling them may affect how the site works.</p>
+    <p>This website collects the details you choose to send us through the enquiry form. We also count visits with PostHog, a statistics service that stores its records in the United States. It records the pages viewed, the site you came from, your type of device and which links and buttons are pressed. It uses no cookies, and nothing you type in the enquiry form is sent to it. Bookings are made on Calendly, which has its own privacy policy.</p>
 
     <h2>10. Changes to this policy</h2>
     <p>We may update this policy to reflect changes in our practices or in the law. The current version is published on this page with the date it was last updated.</p>
