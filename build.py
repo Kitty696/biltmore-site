@@ -352,7 +352,7 @@ privacy = f"""
 <section id="privacy" data-view>
   {viewhead("Legal", "Privacy policy.", "How we collect, use, disclose and protect personal information.")}
   <div class="band"><div class="wrap"><div class="legal">
-    <p class="legal__date">Last updated December 2026</p>
+    <p class="legal__date">Last updated January 2027</p>
     <p>{F['company']} (ABN {F['abn']}) (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) is an insurance brokerage arranging insurance for businesses and individuals. This policy explains how we manage personal information in accordance with the Privacy Act 1988 (Cth) and the Australian Privacy Principles. It applies to the personal information we collect, use, disclose and store in providing insurance broking services, including arranging and managing policies and assisting with claims.</p>
 
     <h2>1. What we collect</h2>
@@ -409,7 +409,9 @@ privacy = f"""
     <p>When you apply for insurance or make a claim, the law requires you to give insurers accurate and complete information. Failing to do so may affect your cover or your claim. We explain how this duty applies to the policy you are arranging, but you are responsible for the accuracy of what you provide.</p>
 
     <h2>9. This website</h2>
-    <p>This website collects the details you choose to send us through the enquiry form or the chat. The chat gives set answers and is not a person. We also count visits with PostHog, a statistics service that stores its records in the United States. It records the pages viewed, the site you came from, your type of device and which links and buttons are pressed. It uses no cookies, and nothing you type in the enquiry form or the chat is sent to it. Bookings are made on Calendly, which has its own privacy policy.</p>
+    <p>This website collects the details you choose to send us through the enquiry form or the chat. The chat gives set answers and is not a person. We also count visits with PostHog, a statistics service that stores its records in the United States. It records the pages viewed, the site you came from, your type of device and which links and buttons are pressed. It uses no cookies, and nothing you type in the enquiry form or the chat is sent to it.</p>
+    <p>We use a Google Ads tag to measure whether our advertising works. When you open this website, it sends Google the address of the page, the site you came from, the time of your visit, your browser and device type, your internet address and, if you came from one of our ads, a code for that ad click. Google may store this outside Australia, including in the United States. We have set the tag so that it does not use advertising cookies, does not use your visit to show you personalised ads, and is not permitted to collect names, contact details or anything else you type in the enquiry form or the chat for advertising. You can read <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses information from sites that use its services</a>.</p>
+    <p>Bookings are made on Calendly, which has its own privacy policy.</p>
 
     <h2>10. Changes to this policy</h2>
     <p>We may update this policy to reflect changes in our practices or in the law. The current version is published on this page with the date it was last updated.</p>
@@ -599,6 +601,7 @@ page = f"""<!DOCTYPE html>
 <script src="lead-chat.js" defer></script>
 <script src="chat-setup.js" defer></script>
 <script src="visits.js" defer></script>
+<script src="google-tag.js" defer></script>
 </body>
 </html>
 """
@@ -620,6 +623,7 @@ for folder, title in (("site", "Biltmore Insurance Group | Insurance brokers, Sy
     out.parent.mkdir(exist_ok=True)
     out.write_text(page.replace("__TITLE__", title), encoding="utf-8")
     (out.parent / "visits.js").write_text((ROOT / "visits.js").read_text(encoding="utf-8"), encoding="utf-8")
+    (out.parent / "google-tag.js").write_text((ROOT / "google-tag.js").read_text(encoding="utf-8"), encoding="utf-8")
     (out.parent / "lead-chat.js").write_text((ROOT / "lead-chat.js").read_text(encoding="utf-8"), encoding="utf-8")
     (out.parent / "chat-setup.js").write_text(chat_setup, encoding="utf-8")
     print("wrote", out, out.stat().st_size, "bytes")
