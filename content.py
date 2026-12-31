@@ -255,3 +255,17 @@ QUESTIONS = [
 ]
 
 ENQUIRY_TYPES = ["General business insurance"] + [c[1] for g in COVER_GROUPS for c in g[2]] + ["Something else"]
+
+# The guided chat: questions from QUESTIONS above, and the words that lead to each when someone types instead of tapping.
+# The answers come from QUESTIONS, so there is one place to change them. The chat has no AI and only gives these answers.
+CHAT_TOPICS = [
+    ("What types of insurance do you arrange?", "types?|what (cover|insurance)|arrange|offer|liability|indemnity|cyber|property|fleet|public"),
+    ("What does it cost to use a broker?", "cost|price|fees?|charge|commission|paid|free"),
+    ("How long does it take?", "how long|quick|fast|urgent|today|days"),
+    ("What information will you need?", "information|need from|documents?|details|turnover"),
+    ("Do you deal with more than one insurer?", "insurers?|compare|which compan|underwrit"),
+    ("Can you look at policies I already hold?", "existing|current|already|review|switch|renew"),
+    ("How do I make a claim?", "claims?|accident|damaged?|stolen|broke"),
+    ("Can I cancel a policy?", "cancel|refund"),
+    ("Are you licensed?", "licen[cs]ed?|afsl|legit|regulated|authorised"),
+]

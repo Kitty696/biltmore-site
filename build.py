@@ -2,9 +2,10 @@
 import html
 import json
 import pathlib
+import re
 
 from content import (FIRM, COVER_GROUPS, STEPS, CLAIM_STEPS, CLAIM_READY,
-                     CLAIM_MEANTIME, STATES, QUESTIONS, ENQUIRY_TYPES, SHOW_LIFE)
+                     CLAIM_MEANTIME, STATES, QUESTIONS, ENQUIRY_TYPES, SHOW_LIFE, CHAT_TOPICS)
 
 ROOT = pathlib.Path(__file__).parent
 e = html.escape
@@ -297,10 +298,11 @@ about = f"""
 """
 
 # ---------- questions ----------
-qa = ""
+qa, answers = "", {}
 for q, a in QUESTIONS:
     a = a.format(booking=F['booking'], phone=F['phone'], licence_sentence=LICENCE_SENTENCE, life_sentence=" " + LIFE_SENTENCE if LIFE_SENTENCE else "",
                  life_cover=" Life insurance is arranged through Oasis Insurance Pty Ltd under its own licence." if SHOW_LIFE else "")
+    answers[q] = a
     qa += f"<div><dt>{e(q)}</dt><dd><p>{a}</p></dd></div>"
 
 questions = f"""
@@ -407,7 +409,7 @@ privacy = f"""
     <p>When you apply for insurance or make a claim, the law requires you to give insurers accurate and complete information. Failing to do so may affect your cover or your claim. We explain how this duty applies to the policy you are arranging, but you are responsible for the accuracy of what you provide.</p>
 
     <h2>9. This website</h2>
-    <p>This website collects the details you choose to send us through the enquiry form. We also count visits with PostHog, a statistics service that stores its records in the United States. It records the pages viewed, the site you came from, your type of device and which links and buttons are pressed. It uses no cookies, and nothing you type in the enquiry form is sent to it. Bookings are made on Calendly, which has its own privacy policy.</p>
+    <p>This website collects the details you choose to send us through the enquiry form or the chat. The chat gives set answers and is not a person. We also count visits with PostHog, a statistics service that stores its records in the United States. It records the pages viewed, the site you came from, your type of device and which links and buttons are pressed. It uses no cookies, and nothing you type in the enquiry form or the chat is sent to it. Bookings are made on Calendly, which has its own privacy policy.</p>
 
     <h2>10. Changes to this policy</h2>
     <p>We may update this policy to reflect changes in our practices or in the law. The current version is published on this page with the date it was last updated.</p>
@@ -594,14 +596,30 @@ page = f"""<!DOCTYPE html>
 </main>
 {footer}
 <script>{script}</script>
+<script src="lead-chat.js" defer></script>
+<script src="chat-setup.js" defer></script>
 <script src="visits.js" defer></script>
 </body>
 </html>
 """
+# The guided chat gives the same answers as the Questions page. Links inside an answer become buttons under it.
+def chat_topic(q, k):
+    links = [{"t": re.sub("<[^>]+>", "", text).strip().capitalize() if not href.startswith("#") else text.strip() + " page", "href": href}
+             for href, text in re.findall(r'<a href="([^"]+)"[^>]*>(.*?)</a>', answers[q])]
+    return {"q": q, "k": k, "a": html.unescape(re.sub("<[^>]+>", "", answers[q])), "links": links}
+
+
+chat_data = json.dumps({"phone": F["phone"], "tel": F["phone_href"].replace("tel:", ""), "email": F["email"], "book": F["booking"],
+                        "send": "https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/biltmore-chat",
+                        "topics": [chat_topic(q, k) for q, k in CHAT_TOPICS]}, ensure_ascii=False)
+chat_setup = (ROOT / "chat-setup.js").read_text(encoding="utf-8").replace("__DATA__;", chat_data + ";")
+
 # site/ is what Cloudflare publishes. preview/ is the same page under its short name, for the Claude preview.
 for folder, title in (("site", "Biltmore Insurance Group | Insurance brokers, Sydney"), ("preview", "Biltmore Insurance Group")):
     out = ROOT / folder / "index.html"
     out.parent.mkdir(exist_ok=True)
     out.write_text(page.replace("__TITLE__", title), encoding="utf-8")
     (out.parent / "visits.js").write_text((ROOT / "visits.js").read_text(encoding="utf-8"), encoding="utf-8")
+    (out.parent / "lead-chat.js").write_text((ROOT / "lead-chat.js").read_text(encoding="utf-8"), encoding="utf-8")
+    (out.parent / "chat-setup.js").write_text(chat_setup, encoding="utf-8")
     print("wrote", out, out.stat().st_size, "bytes")
