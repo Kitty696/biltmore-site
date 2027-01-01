@@ -15,6 +15,7 @@ The website for biltmoreinsurancegroup.com. It is a plain static site with no bu
 | `visits.js` | Counts visits with PostHog: no cookies, nothing from the enquiry form, no recordings. `build.py` copies it into `site/`. |
 | `google-tag.js` | The Google Ads tag, set to use no advertising cookies and send no customer details. It matches section 9 of the privacy policy, so change both together. `build.py` copies it into `site/`. |
 | `lead-chat.js`, `chat-setup.js` | The guided chat. Its answers are `QUESTIONS` in `content.py`; which ones it offers is `CHAT_TOPICS`. Its questions and look are in `chat-setup.js`. |
+| `enquiry-form.js` | The step-by-step enquiry form. Its choices are `FORM_COVERS`, `FORM_NEEDS` and `FORM_WHEN` in `content.py`. The form and the chat both send to the n8n workflow "Biltmore - Website chat enquiries", which emails enquiries@biltmoreinsurancegroup.com. |
 | `build.py` | Puts the content, design and fonts together into `site/index.html`. |
 | `fonts/` | Cormorant Garamond and Inter, the two brand typefaces (both open licence). |
 

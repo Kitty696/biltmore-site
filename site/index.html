@@ -246,7 +246,33 @@ dl,dd{margin:0}
 .field textarea:focus-visible{box-shadow:0 0 0 1px var(--gold-ink)}
 .form__foot{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem;margin-top:2rem}
 .form__foot p{font-size:.86rem;color:var(--ink-soft);max-width:36ch}
-.form__status{margin-top:1.5rem;padding:1rem 1.2rem;border-left:1px solid var(--gold);font-size:.95rem}
+.form fieldset{min-width:0;margin:2rem 0 0;padding:0;border:0}
+.step__q{padding:0;font-family:var(--display);font-size:1.75rem;line-height:1.15;outline:0}
+.step-top,.step__chosen:empty{display:none}
+.is-steps .step-top{display:flex;align-items:center;gap:1rem;margin-top:1.8rem;font-size:.86rem;font-weight:600;color:var(--gold-ink);white-space:nowrap}
+.step-bar{flex:1;height:2px;background:var(--rule)}
+.step-bar span{display:block;height:100%;background:var(--gold);transition:width .25s ease}
+.step__chosen{margin:.8rem 0 0;font-size:.95rem;color:var(--ink-soft)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin-top:1.3rem}
+.choice{position:relative;display:flex;cursor:pointer}
+.choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.choice span{flex:1;display:flex;align-items:center;min-height:3.5rem;padding:.7rem 1rem;border:1px solid var(--rule-strong);font-size:.97rem;font-weight:500;line-height:1.35}
+.choice:hover span{border-color:var(--midnight);background:rgba(22,26,77,.04)}
+.choice input:checked + span{background:var(--midnight);border-color:var(--midnight);color:var(--linen)}
+.choice input:focus-visible + span{outline:2px solid var(--gold-ink);outline-offset:3px}
+.step-more,.step-back{min-height:2.75rem;padding:0;border:0;background:none;color:var(--ink);font:500 .95rem/1.4 var(--body);text-align:left;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.25em;cursor:pointer}
+.step-more{margin-top:.9rem}
+#q-all{margin-top:1.4rem}
+.step-trap{position:absolute;left:-999rem}
+.form__note{margin:1.5rem 0 0;font-size:.86rem;color:var(--ink-soft)}
+.form__error{margin:1.5rem 0 0;padding:.9rem 1.1rem;border-left:2px solid #9B2C1F;background:#F8ECE8;color:#7A2418;font-size:.95rem}
+.field [aria-invalid]{border-color:#9B2C1F}
+.form__sent{outline:0}
+.form__sent h3{font-size:1.9rem}
+.form__sent p{margin-top:1rem}
+.form__sent .actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem}
+.form.is-sent > :not(.form__sent){display:none}
+.form [hidden]{display:none}
 
 .legal{max-width:46rem}
 .legal h2{font-size:1.75rem;font-weight:500;margin:2.8rem 0 .9rem;padding-top:1.6rem;border-top:1px solid var(--rule)}
@@ -292,7 +318,7 @@ dl,dd{margin:0}
   .entry__who{grid-column:1;grid-row:2}
   .entry__mark{grid-row:1/3}
   .rows > section,.rows > div{grid-template-columns:minmax(0,1fr)}
-  .incl,.fields{grid-template-columns:minmax(0,1fr)}
+  .incl,.fields,.choices{grid-template-columns:minmax(0,1fr)}
   .sched__row{grid-template-columns:minmax(0,1fr) auto;row-gap:.3rem}
   .sched__inc{grid-column:1/-1;grid-row:2}
   .sched__row:hover{padding-left:0}
@@ -712,19 +738,47 @@ dl,dd{margin:0}
     </div>
     <form class="form" id="enquiry" action="mailto:enquiries@biltmoreinsurancegroup.com" method="post" enctype="text/plain">
       <h2>Request a quotation</h2>
-      <p>Tell us a little about what you need to insure. We will come back to you to arrange a time to go through the detail.</p>
-      <div class="fields">
-        <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
-        <div class="field"><label for="f-email">Email address</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="f-phone">Phone number (optional)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
-        <div class="field"><label for="f-type">Type of cover</label><select id="f-type" name="cover" required><option value="">Choose one</option><option>General business insurance</option><option>Trades and construction</option><option>Transport and logistics</option><option>Hospitality and retail</option><option>Professional services</option><option>Manufacturing and industrial</option><option>Agriculture and farming</option><option>Healthcare and medical</option><option>Real estate and property</option><option>Technology and IT</option><option>Education and training</option><option>Commercial property</option><option>Cyber liability</option><option>Directors’ and officers’ liability</option><option>Environmental liability</option><option>Product liability</option><option>Something else</option></select></div>
-        <div class="field field--wide"><label for="f-msg">What would you like us to know? (optional)</label><textarea id="f-msg" name="message" rows="5"></textarea></div>
-      </div>
+      <p class="form__intro">A few quick questions, then a broker contacts you to go through the detail.</p>
+      <div class="step-top"><span id="q-count"></span><div class="step-bar" aria-hidden="true"><span id="q-fill"></span></div></div>
+      <fieldset class="step">
+        <legend class="step__q" tabindex="-1">What would you like to insure?</legend>
+        <div class="choices"><label class="choice"><input type="radio" name="cover" value="Trades and construction"><span>Trades and construction</span></label><label class="choice"><input type="radio" name="cover" value="Hospitality and retail"><span>Hospitality and retail</span></label><label class="choice"><input type="radio" name="cover" value="Transport and logistics"><span>Transport and logistics</span></label><label class="choice"><input type="radio" name="cover" value="Professional services"><span>Professional services</span></label><label class="choice"><input type="radio" name="cover" value="Commercial property"><span>Commercial property</span></label><label class="choice"><input type="radio" name="cover" value="Cyber liability"><span>Cyber liability</span></label><label class="choice"><input type="radio" name="cover" value="General business insurance"><span>General business insurance</span></label><label class="choice"><input type="radio" name="cover" value="Not sure yet"><span>Not sure yet</span></label></div>
+        <button class="step-more" id="q-more" type="button" hidden>Something else? See every type of cover</button>
+        <div class="field" id="q-all"><label for="f-all">Every type of cover</label><select id="f-all" name="cover_other"><option value="">Choose one</option><option>General business insurance</option><option>Trades and construction</option><option>Transport and logistics</option><option>Hospitality and retail</option><option>Professional services</option><option>Manufacturing and industrial</option><option>Agriculture and farming</option><option>Healthcare and medical</option><option>Real estate and property</option><option>Technology and IT</option><option>Education and training</option><option>Commercial property</option><option>Cyber liability</option><option>Directors’ and officers’ liability</option><option>Environmental liability</option><option>Product liability</option><option>Something else</option></select></div>
+      </fieldset>
+      <fieldset class="step">
+        <legend class="step__q" tabindex="-1">What do you need?</legend>
+        <div class="choices"><label class="choice"><input type="radio" name="need" value="New cover"><span>New cover</span></label><label class="choice"><input type="radio" name="need" value="A review of cover I already hold"><span>A review of cover I already hold</span></label><label class="choice"><input type="radio" name="need" value="Cover required by a contract or landlord"><span>Cover required by a contract or landlord</span></label><label class="choice"><input type="radio" name="need" value="Just comparing options"><span>Just comparing options</span></label></div>
+      </fieldset>
+      <fieldset class="step">
+        <legend class="step__q" tabindex="-1">When do you need it, or when is your renewal due?</legend>
+        <div class="choices"><label class="choice"><input type="radio" name="when" value="Within a week"><span>Within a week</span></label><label class="choice"><input type="radio" name="when" value="Within a month"><span>Within a month</span></label><label class="choice"><input type="radio" name="when" value="In one to three months"><span>In one to three months</span></label><label class="choice"><input type="radio" name="when" value="Later than that"><span>Later than that</span></label><label class="choice"><input type="radio" name="when" value="Not sure yet"><span>Not sure yet</span></label></div>
+      </fieldset>
+      <fieldset class="step">
+        <legend class="step__q" tabindex="-1">How can a broker reach you?</legend>
+        <p class="step__chosen" id="q-chosen"></p>
+        <div class="fields">
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
+          <div class="field"><label for="f-business">Business name (optional)</label><input id="f-business" name="business" type="text" autocomplete="organization" maxlength="120"></div>
+          <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div class="field field--wide"><label for="f-msg">Anything else we should know? (optional)</label><textarea id="f-msg" name="message" rows="3" maxlength="1500"></textarea></div>
+        </div>
+        <div class="step-trap" aria-hidden="true"><label for="f-leave">Leave this empty</label><input id="f-leave" name="leave_empty" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="form__note">We use these details only to respond to your enquiry. Please leave out health details and account numbers. See our <a href="#privacy">privacy policy</a>.</p>
+      </fieldset>
+      <p class="form__error" id="q-error" role="alert" hidden></p>
       <div class="form__foot">
-        <button class="btn btn--ink" type="submit">Email this request</button>
-        <p>We use these details only to respond to your enquiry. See our <a href="#privacy">privacy policy</a>.</p>
+        <button class="step-back" id="q-back" type="button" hidden>Back</button>
+        <button class="btn btn--outline" id="q-next" type="button" hidden>Next</button>
+        <button class="btn btn--ink" id="q-send" type="submit">Send my request</button>
       </div>
-      <p class="form__status" id="form-status" role="status" tabindex="-1" hidden>Your email program should now open with this request ready to send. If nothing opens, email enquiries@biltmoreinsurancegroup.com or call 0497 715 647.</p>
+      <div class="form__sent" id="q-sent" role="status" tabindex="-1" hidden>
+        <h3>Your request has been sent.</h3>
+        <p>A broker will contact you to go through the detail. If it is urgent, call <a href="tel:+61497715647">0497 715 647</a>.</p>
+        <p>Please keep any current cover in place. New cover starts only once an insurer confirms it in writing.</p>
+        <div class="actions"><a class="btn btn--ink" href="https://calendly.com/enquiries-biltmoreinsurancegroup/30min" target="_blank" rel="noopener">Book a 30-minute call</a><button class="step-back" id="q-again" type="button">Send another request</button></div>
+      </div>
     </form>
   </div></div>
 </section>
@@ -890,27 +944,9 @@ dl,dd{margin:0}
   var bar=document.getElementById('bar'), brand=document.getElementById('brand');
   if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ bar.classList.toggle('is-stuck',!en[0].isIntersecting); }).observe(brand); }
   show(true);
-
-  var form=document.getElementById('enquiry'), status=document.getElementById('form-status'), type=document.getElementById('f-type');
-  document.addEventListener('click',function(ev){
-    var a=ev.target.closest?ev.target.closest('[data-cover]'):null;
-    if(a){ type.value=a.getAttribute('data-cover'); }
-  });
-  form.addEventListener('submit',function(ev){
-    ev.preventDefault();
-    var v=function(n){ return (form.elements[n].value||'').trim(); };
-    var lines=['Name: '+v('name'),'Email: '+v('email')];
-    if(v('phone')){ lines.push('Phone: '+v('phone')); }
-    lines.push('Type of cover: '+v('cover'));
-    if(v('message')){ lines.push('',v('message')); }
-    var href=form.getAttribute('action')+'?subject='+encodeURIComponent('Request for a quotation: '+v('cover'))+'&body='+encodeURIComponent(lines.join('\n'));
-    var a=document.createElement('a'); a.href=href; a.style.display='none'; document.body.appendChild(a);
-    try{ a.click(); }catch(err){}
-    document.body.removeChild(a);
-    status.hidden=false; status.focus();
-  });
 })();
 </script>
+<script src="enquiry-form.js" defer></script>
 <script src="lead-chat.js" defer></script>
 <script src="chat-setup.js" defer></script>
 <script src="visits.js" defer></script>
