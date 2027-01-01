@@ -13,6 +13,7 @@ The website for biltmoreinsurancegroup.com. It is a plain static site with no bu
 | `content.py` | Every business detail and all cover wording: phone, email, address, ABN, licensee, hours. |
 | `styles.css` | The design, following the Biltmore brand book. |
 | `visits.js` | Counts visits with PostHog: no cookies, nothing from the enquiry form, no recordings. `build.py` copies it into `site/`. |
+| `google-tag.js` | The Google Ads tag, set to use no advertising cookies and send no customer details. It matches section 9 of the privacy policy, so change both together. `build.py` copies it into `site/`. |
 | `lead-chat.js`, `chat-setup.js` | The guided chat. Its answers are `QUESTIONS` in `content.py`; which ones it offers is `CHAT_TOPICS`. Its questions and look are in `chat-setup.js`. |
 | `build.py` | Puts the content, design and fonts together into `site/index.html`. |
 | `fonts/` | Cormorant Garamond and Inter, the two brand typefaces (both open licence). |
