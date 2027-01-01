@@ -5,7 +5,7 @@ import pathlib
 import re
 
 from content import (FIRM, COVER_GROUPS, STEPS, CLAIM_STEPS, CLAIM_READY,
-                     CLAIM_MEANTIME, STATES, QUESTIONS, ENQUIRY_TYPES, SHOW_LIFE, CHAT_TOPICS)
+                     CLAIM_MEANTIME, STATES, QUESTIONS, ENQUIRY_TYPES, FORM_COVERS, FORM_NEEDS, FORM_WHEN, SHOW_LIFE, CHAT_TOPICS)
 
 ROOT = pathlib.Path(__file__).parent
 e = html.escape
@@ -314,6 +314,13 @@ questions = f"""
 
 # ---------- contact ----------
 options = "".join(f"<option>{e(t)}</option>" for t in ENQUIRY_TYPES)
+
+
+def choices(name, items):
+    return '<div class="choices">' + "".join(
+        f'<label class="choice"><input type="radio" name="{name}" value="{e(t)}"><span>{e(t)}</span></label>' for t in items) + "</div>"
+
+
 contact = f"""
 <section id="contact" data-view>
   {viewhead("Contact", "Contact.", "Call, write or book a time. If you already hold a policy with us and need to claim, the Claims page sets out what to do.")}
@@ -324,19 +331,47 @@ contact = f"""
     </div>
     <form class="form" id="enquiry" action="mailto:{F['email']}" method="post" enctype="text/plain">
       <h2>Request a quotation</h2>
-      <p>Tell us a little about what you need to insure. We will come back to you to arrange a time to go through the detail.</p>
-      <div class="fields">
-        <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
-        <div class="field"><label for="f-email">Email address</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="f-phone">Phone number (optional)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
-        <div class="field"><label for="f-type">Type of cover</label><select id="f-type" name="cover" required><option value="">Choose one</option>{options}</select></div>
-        <div class="field field--wide"><label for="f-msg">What would you like us to know? (optional)</label><textarea id="f-msg" name="message" rows="5"></textarea></div>
-      </div>
+      <p class="form__intro">A few quick questions, then a broker contacts you to go through the detail.</p>
+      <div class="step-top"><span id="q-count"></span><div class="step-bar" aria-hidden="true"><span id="q-fill"></span></div></div>
+      <fieldset class="step">
+        <legend class="step__q" tabindex="-1">What would you like to insure?</legend>
+        {choices("cover", FORM_COVERS)}
+        <button class="step-more" id="q-more" type="button" hidden>Something else? See every type of cover</button>
+        <div class="field" id="q-all"><label for="f-all">Every type of cover</label><select id="f-all" name="cover_other"><option value="">Choose one</option>{options}</select></div>
+      </fieldset>
+      <fieldset class="step">
+        <legend class="step__q" tabindex="-1">What do you need?</legend>
+        {choices("need", FORM_NEEDS)}
+      </fieldset>
+      <fieldset class="step">
+        <legend class="step__q" tabindex="-1">When do you need it, or when is your renewal due?</legend>
+        {choices("when", FORM_WHEN)}
+      </fieldset>
+      <fieldset class="step">
+        <legend class="step__q" tabindex="-1">How can a broker reach you?</legend>
+        <p class="step__chosen" id="q-chosen"></p>
+        <div class="fields">
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
+          <div class="field"><label for="f-business">Business name (optional)</label><input id="f-business" name="business" type="text" autocomplete="organization" maxlength="120"></div>
+          <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div class="field field--wide"><label for="f-msg">Anything else we should know? (optional)</label><textarea id="f-msg" name="message" rows="3" maxlength="1500"></textarea></div>
+        </div>
+        <div class="step-trap" aria-hidden="true"><label for="f-leave">Leave this empty</label><input id="f-leave" name="leave_empty" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="form__note">We use these details only to respond to your enquiry. Please leave out health details and account numbers. See our <a href="#privacy">privacy policy</a>.</p>
+      </fieldset>
+      <p class="form__error" id="q-error" role="alert" hidden></p>
       <div class="form__foot">
-        <button class="btn btn--ink" type="submit">Email this request</button>
-        <p>We use these details only to respond to your enquiry. See our <a href="#privacy">privacy policy</a>.</p>
+        <button class="step-back" id="q-back" type="button" hidden>Back</button>
+        <button class="btn btn--outline" id="q-next" type="button" hidden>Next</button>
+        <button class="btn btn--ink" id="q-send" type="submit">Send my request</button>
       </div>
-      <p class="form__status" id="form-status" role="status" tabindex="-1" hidden>Your email program should now open with this request ready to send. If nothing opens, email {F['email']} or call {F['phone']}.</p>
+      <div class="form__sent" id="q-sent" role="status" tabindex="-1" hidden>
+        <h3>Your request has been sent.</h3>
+        <p>A broker will contact you to go through the detail. If it is urgent, call {PHONE_LINK}.</p>
+        <p>Please keep any current cover in place. New cover starts only once an insurer confirms it in writing.</p>
+        <div class="actions"><a class="btn btn--ink" {BOOK}>Book a 30-minute call</a><button class="step-back" id="q-again" type="button">Send another request</button></div>
+      </div>
     </form>
   </div></div>
 </section>
@@ -512,25 +547,6 @@ script = r"""
   var bar=document.getElementById('bar'), brand=document.getElementById('brand');
   if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ bar.classList.toggle('is-stuck',!en[0].isIntersecting); }).observe(brand); }
   show(true);
-
-  var form=document.getElementById('enquiry'), status=document.getElementById('form-status'), type=document.getElementById('f-type');
-  document.addEventListener('click',function(ev){
-    var a=ev.target.closest?ev.target.closest('[data-cover]'):null;
-    if(a){ type.value=a.getAttribute('data-cover'); }
-  });
-  form.addEventListener('submit',function(ev){
-    ev.preventDefault();
-    var v=function(n){ return (form.elements[n].value||'').trim(); };
-    var lines=['Name: '+v('name'),'Email: '+v('email')];
-    if(v('phone')){ lines.push('Phone: '+v('phone')); }
-    lines.push('Type of cover: '+v('cover'));
-    if(v('message')){ lines.push('',v('message')); }
-    var href=form.getAttribute('action')+'?subject='+encodeURIComponent('Request for a quotation: '+v('cover'))+'&body='+encodeURIComponent(lines.join('\n'));
-    var a=document.createElement('a'); a.href=href; a.style.display='none'; document.body.appendChild(a);
-    try{ a.click(); }catch(err){}
-    document.body.removeChild(a);
-    status.hidden=false; status.focus();
-  });
 })();
 """
 
@@ -598,6 +614,7 @@ page = f"""<!DOCTYPE html>
 </main>
 {footer}
 <script>{script}</script>
+<script src="enquiry-form.js" defer></script>
 <script src="lead-chat.js" defer></script>
 <script src="chat-setup.js" defer></script>
 <script src="visits.js" defer></script>
@@ -612,10 +629,12 @@ def chat_topic(q, k):
     return {"q": q, "k": k, "a": html.unescape(re.sub("<[^>]+>", "", answers[q])), "links": links}
 
 
+SEND_TO = "https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/biltmore-chat"   # Used by both the chat and the enquiry form.
 chat_data = json.dumps({"phone": F["phone"], "tel": F["phone_href"].replace("tel:", ""), "email": F["email"], "book": F["booking"],
-                        "send": "https://n8n-7dy6.srv2284570.hstgr.cloud/webhook/biltmore-chat",
+                        "send": SEND_TO,
                         "topics": [chat_topic(q, k) for q, k in CHAT_TOPICS]}, ensure_ascii=False)
 chat_setup = (ROOT / "chat-setup.js").read_text(encoding="utf-8").replace("__DATA__;", chat_data + ";")
+enquiry_form = (ROOT / "enquiry-form.js").read_text(encoding="utf-8").replace("__SEND__;", json.dumps(SEND_TO) + ";")
 
 # site/ is what Cloudflare publishes. preview/ is the same page under its short name, for the Claude preview.
 for folder, title in (("site", "Biltmore Insurance Group | Insurance brokers, Sydney"), ("preview", "Biltmore Insurance Group")):
@@ -626,4 +645,5 @@ for folder, title in (("site", "Biltmore Insurance Group | Insurance brokers, Sy
     (out.parent / "google-tag.js").write_text((ROOT / "google-tag.js").read_text(encoding="utf-8"), encoding="utf-8")
     (out.parent / "lead-chat.js").write_text((ROOT / "lead-chat.js").read_text(encoding="utf-8"), encoding="utf-8")
     (out.parent / "chat-setup.js").write_text(chat_setup, encoding="utf-8")
+    (out.parent / "enquiry-form.js").write_text(enquiry_form, encoding="utf-8")
     print("wrote", out, out.stat().st_size, "bytes")

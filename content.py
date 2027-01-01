@@ -256,6 +256,12 @@ QUESTIONS = [
 
 ENQUIRY_TYPES = ["General business insurance"] + [c[1] for g in COVER_GROUPS for c in g[2]] + ["Something else"]
 
+# The enquiry form on the Contact page: the choices on each step. The first step also lists everything in ENQUIRY_TYPES.
+FORM_COVERS = ["Trades and construction", "Hospitality and retail", "Transport and logistics", "Professional services",
+               "Commercial property", "Cyber liability", "General business insurance", "Not sure yet"]
+FORM_NEEDS = ["New cover", "A review of cover I already hold", "Cover required by a contract or landlord", "Just comparing options"]
+FORM_WHEN = ["Within a week", "Within a month", "In one to three months", "Later than that", "Not sure yet"]
+
 # The guided chat: questions from QUESTIONS above, and the words that lead to each when someone types instead of tapping.
 # The answers come from QUESTIONS, so there is one place to change them. The chat has no AI and only gives these answers.
 CHAT_TOPICS = [
